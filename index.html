@@ -1200,7 +1200,7 @@
 
     <footer class="w-full max-w-6xl mx-auto px-6 py-3 flex justify-between items-center text-mut font-bold text-xs">
         <span>CountryBalls Guesser • Нажми на шар для подсказки</span>
-        <span class="sketch-badge surface-box px-2.5 py-0.5 text-main">v0.9.3 (COMIC)</span>
+        <span class="sketch-badge surface-box px-2.5 py-0.5 text-main">v0.9.4 (COMIC)</span>
     </footer>
 
     <script>
@@ -1330,20 +1330,136 @@
         // Кэш версии флагов для принудительного обновления при критичном баге
         let flagCacheVersion = parseInt(localStorage.getItem('cb_flag_version') || '1');
 
-        function resetDownloadedFlags() {
+        // Глобальный кэш загруженных и декодированных изображений в ОЗУ (Blob URL)
+        let loadedImagesCache = {};
+        let pendingImageRequests = {};
+        let preloadGeneration = 0;
+
+        function getDisplayUrl(url) {
+            return loadedImagesCache[url] ? loadedImagesCache[url].src : url;
+        }
+
+        function decodeImageObject(src, isBlob) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.decoding = 'async';
+                img.src = src;
+
+                const finish = () => {
+                    if (img.naturalWidth > 0) {
+                        resolve({
+                            src: src,
+                            isBlob: isBlob,
+                            naturalWidth: img.naturalWidth,
+                            naturalHeight: img.naturalHeight,
+                            img: img
+                        });
+                    } else {
+                        reject(new Error('Image empty'));
+                    }
+                };
+
+                if (typeof img.decode === 'function') {
+                    img.decode().then(finish).catch(() => {
+                        if (img.complete && img.naturalWidth > 0) finish();
+                        else reject(new Error('Decode failed'));
+                    });
+                } else {
+                    img.onload = finish;
+                    img.onerror = () => reject(new Error('Load failed'));
+                }
+            });
+        }
+
+        async function fetchAndCacheImage(url, retries = 2) {
+            // Сначала пробуем fetch -> Blob URL: картинка гарантированно лежит в RAM и не перекачивается
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    const response = await fetch(url, { mode: 'cors', cache: 'force-cache' });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const blob = await response.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    try {
+                        return await decodeImageObject(blobUrl, true);
+                    } catch (decodeErr) {
+                        URL.revokeObjectURL(blobUrl);
+                        throw decodeErr;
+                    }
+                } catch (err) {
+                    if (attempt < retries) {
+                        await new Promise(r => setTimeout(r, 250 * (attempt + 1)));
+                    }
+                }
+            }
+
+            // Резервный вариант (если среда блокирует CORS fetch): загрузка через Image + decode
+            return await decodeImageObject(url, false);
+        }
+
+        function loadImageCached(url) {
+            if (loadedImagesCache[url]) {
+                return Promise.resolve(loadedImagesCache[url]);
+            }
+            if (pendingImageRequests[url]) {
+                return pendingImageRequests[url];
+            }
+
+            const reqVersion = flagCacheVersion;
+            const promise = fetchAndCacheImage(url)
+                .then(entry => {
+                    delete pendingImageRequests[url];
+                    if (reqVersion === flagCacheVersion) {
+                        loadedImagesCache[url] = entry;
+                    } else if (entry.isBlob) {
+                        URL.revokeObjectURL(entry.src);
+                    }
+                    return entry;
+                })
+                .catch(() => {
+                    delete pendingImageRequests[url];
+                    return { src: url, isBlob: false, naturalWidth: 0, naturalHeight: 0, img: null };
+                });
+
+            pendingImageRequests[url] = promise;
+            return promise;
+        }
+
+        function getCachedImage(url, callback) {
+            if (loadedImagesCache[url]) {
+                callback(loadedImagesCache[url]);
+                return;
+            }
+            loadImageCached(url).then(entry => callback(entry));
+        }
+
+        function revokeAllCachedBlobs() {
+            Object.values(loadedImagesCache).forEach(entry => {
+                if (entry && entry.isBlob && entry.src) {
+                    URL.revokeObjectURL(entry.src);
+                }
+            });
             loadedImagesCache = {};
+            pendingImageRequests = {};
+        }
+
+        function resetDownloadedFlags() {
+            revokeAllCachedBlobs();
             flagCacheVersion++;
             localStorage.setItem('cb_flag_version', flagCacheVersion);
-            showToast('Кэш флагов обновлён!', 'fa-sync-alt text-amber-500');
-            
+            showToast('Кэш сброшен, загружаем флаги заново...', 'fa-sync-alt text-amber-500');
+
+            // Запускаем полную фоновую предзагрузку новой версии флагов
+            preloadResources(true);
+
             if (currentCountry) {
                 const flagUrl = currentCountry.url;
                 flagLoader.classList.remove('hidden');
                 ballFlag.style.backgroundImage = 'none';
-                getCachedImage(flagUrl, (img) => {
+                getCachedImage(flagUrl, (entry) => {
+                    if (!currentCountry || currentCountry.url !== flagUrl) return;
                     flagLoader.classList.add('hidden');
-                    ballFlag.style.backgroundImage = `url('${flagUrl}')`;
-                    updateContainerAspectRatio(cbContainer, img);
+                    ballFlag.style.backgroundImage = `url('${entry.src}')`;
+                    updateContainerAspectRatio(cbContainer, entry);
                 });
             }
             updateMenuBall();
@@ -1351,25 +1467,6 @@
             if (!galleryScreen.classList.contains('hidden')) {
                 renderGalleryGrid();
             }
-        }
-
-        // Глобальный кэш загруженных изображений для предотвращения повторных скачиваний
-        let loadedImagesCache = {};
-
-        function getCachedImage(url, callback) {
-            if (loadedImagesCache[url]) {
-                callback(loadedImagesCache[url]);
-                return;
-            }
-            const img = new Image();
-            img.src = url;
-            img.onload = () => {
-                loadedImagesCache[url] = img;
-                callback(img);
-            };
-            img.onerror = () => {
-                callback(img);
-            };
         }
 
         // База стран мира (прямые ссылки на raw.githubusercontent.com)
@@ -1894,7 +1991,18 @@
             menuContainer.classList.add('pop');
 
             const flagUrl = currentMenuCountry.url;
-            menuFlag.style.backgroundImage = `url('${flagUrl}')`;
+            const cachedMenu = loadedImagesCache[flagUrl];
+            if (cachedMenu) {
+                menuFlag.style.backgroundImage = `url('${cachedMenu.src}')`;
+            } else {
+                menuFlag.style.backgroundImage = `url('${flagUrl}')`;
+                getCachedImage(flagUrl, (entry) => {
+                    if (currentMenuCountry && currentMenuCountry.url === flagUrl) {
+                        menuFlag.style.backgroundImage = `url('${entry.src}')`;
+                        updateContainerAspectRatio(menuContainer, entry);
+                    }
+                });
+            }
             
             refreshMenuBallLayout();
 
@@ -1963,7 +2071,8 @@
             });
         }
 
-        function preloadResources() {
+        function preloadResources(isBackgroundReload = false) {
+            const currentGen = ++preloadGeneration;
             let loaded = 0;
             const allItems = [...worldCountries, ...russiaRegions];
             const total = allItems.length;
@@ -1973,26 +2082,49 @@
             const startBtn = document.getElementById('start-btn');
             const loadingContainer = document.getElementById('loading-container');
 
-            allItems.forEach(item => {
-                getCachedImage(item.url, () => {
-                    loaded++;
-                    const percent = Math.floor((loaded / total) * 100);
-                    if (loadingBar) loadingBar.style.width = percent + '%';
-                    if (loadingPercent) loadingPercent.textContent = percent + '%';
+            let cursor = 0;
+            const CONCURRENCY = 10;
 
-                    if (loaded === total && startBtn) {
-                        if (loadingText) loadingText.textContent = 'Готово!';
-                        if (loadingContainer) {
-                            loadingContainer.classList.add('opacity-0', 'transition-opacity', 'duration-500');
-                            setTimeout(() => loadingContainer.style.display = 'none', 500);
-                        }
-                        
-                        startBtn.disabled = false;
-                        startBtn.classList.remove('inactive-btn', 'cursor-not-allowed', 'opacity-70');
-                        startBtn.classList.add('bg-[#40c057]', 'hover:bg-[#37b24d]', 'text-zinc-900', 'cursor-pointer');
-                        startBtn.innerHTML = `<i class="fas fa-play text-sm"></i> <span>Начать игру!</span>`;
+            async function worker() {
+                while (cursor < total) {
+                    if (currentGen !== preloadGeneration) return;
+                    const item = allItems[cursor++];
+                    await loadImageCached(item.url);
+                    if (currentGen !== preloadGeneration) return;
+
+                    loaded++;
+                    if (!isBackgroundReload) {
+                        const percent = Math.floor((loaded / total) * 100);
+                        if (loadingBar) loadingBar.style.width = percent + '%';
+                        if (loadingPercent) loadingPercent.textContent = percent + '%';
                     }
-                });
+                }
+            }
+
+            const workers = Array.from({ length: Math.min(CONCURRENCY, total) }, () => worker());
+            Promise.all(workers).then(() => {
+                if (currentGen !== preloadGeneration) return;
+
+                if (isBackgroundReload) {
+                    showToast('Все флаги обновлены и загружены в память!', 'fa-check-circle text-emerald-500');
+                    if (!galleryScreen.classList.contains('hidden')) {
+                        renderGalleryGrid();
+                    }
+                    return;
+                }
+
+                if (startBtn) {
+                    if (loadingText) loadingText.textContent = 'Готово!';
+                    if (loadingContainer) {
+                        loadingContainer.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                        setTimeout(() => loadingContainer.style.display = 'none', 500);
+                    }
+                    
+                    startBtn.disabled = false;
+                    startBtn.classList.remove('inactive-btn', 'cursor-not-allowed', 'opacity-70');
+                    startBtn.classList.add('bg-[#40c057]', 'hover:bg-[#37b24d]', 'text-zinc-900', 'cursor-pointer');
+                    startBtn.innerHTML = `<i class="fas fa-play text-sm"></i> <span>Начать игру!</span>`;
+                }
             });
         }
 
@@ -2187,7 +2319,7 @@
                     card.onclick = () => markUnlockSeen(key, card);
                 }
 
-                const flagUrl = item.url;
+                const flagUrl = getDisplayUrl(item.url);
 
                 if (isUnlocked) {
                     const rotation = (item.code === 'pl' && !showSquareFlags && activeGalleryTab === 'world') ? 'transform: rotate(180deg);' : '';
@@ -2251,15 +2383,17 @@
             modalFlagTitle.textContent = `Оригинальный флаг`;
             
             const flagUrl = currentCountry.url;
+            const displayUrl = getDisplayUrl(flagUrl);
             const rotation = (currentCountry.code === 'pl' && !showSquareFlags && currentGameMode === 'world') ? 'transform: rotate(180deg);' : '';
-            modalFlagImg.style.backgroundImage = `url('${flagUrl}')`;
+            modalFlagImg.style.backgroundImage = `url('${displayUrl}')`;
             modalFlagImg.style.transform = rotation;
 
             modalFlagContainer.style.aspectRatio = '3 / 2';
 
-            getCachedImage(flagUrl, (img) => {
-                const ratio = (img && img.naturalWidth && img.naturalHeight)
-                    ? (img.naturalWidth / img.naturalHeight)
+            getCachedImage(flagUrl, (entry) => {
+                modalFlagImg.style.backgroundImage = `url('${entry.src}')`;
+                const ratio = (entry && entry.naturalWidth && entry.naturalHeight)
+                    ? (entry.naturalWidth / entry.naturalHeight)
                     : 1.5;
                 modalFlagContainer.style.aspectRatio = `${ratio}`;
             });
@@ -2359,9 +2493,6 @@
             const currentKey = currentCountry.code || currentCountry.id;
             countryUsage[currentKey] = (countryUsage[currentKey] || 0) + 1;
 
-            flagLoader.classList.remove('hidden');
-            ballFlag.style.backgroundImage = 'none';
-
             if (currentCountry.code === 'pl' && !showSquareFlags && currentGameMode === 'world') {
                 ballFlag.style.transform = 'rotate(180deg)';
             } else {
@@ -2369,11 +2500,22 @@
             }
 
             const flagUrl = currentCountry.url;
-            getCachedImage(flagUrl, (img) => {
+            const cachedEntry = loadedImagesCache[flagUrl];
+
+            if (cachedEntry) {
                 flagLoader.classList.add('hidden');
-                ballFlag.style.backgroundImage = `url('${flagUrl}')`;
-                updateContainerAspectRatio(cbContainer, img);
-            });
+                ballFlag.style.backgroundImage = `url('${cachedEntry.src}')`;
+                updateContainerAspectRatio(cbContainer, cachedEntry);
+            } else {
+                flagLoader.classList.remove('hidden');
+                ballFlag.style.backgroundImage = 'none';
+                getCachedImage(flagUrl, (entry) => {
+                    if (!currentCountry || currentCountry.url !== flagUrl) return;
+                    flagLoader.classList.add('hidden');
+                    ballFlag.style.backgroundImage = `url('${entry.src}')`;
+                    updateContainerAspectRatio(cbContainer, entry);
+                });
+            }
 
             speechBubble.textContent = text.speech[Math.floor(Math.random() * text.speech.length)];
 
