@@ -5,175 +5,536 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CountryBalls Guesser</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,700&family=Shantell+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --ink: #18181b;
+            --paper: #f6f1e7;
+            --dot-color: rgba(24, 24, 27, 0.12);
+            --top-glow: rgba(255, 255, 255, 0.75);
+            --overlay-start: rgba(246, 241, 231, 0.96);
+            --modal-backdrop: rgba(15, 23, 42, 0.62);
+
+            --panel: #fffdf7;
+            --surface: #ffffff;
+            --surface-hover: #fff9db;
+            --surface-muted: #f3ede2;
+            --surface-locked: #ede7da;
+            --surface-locked-ball: #d8d0c0;
+            --track-bg: #efe8da;
+            --divider: rgba(24, 24, 27, 0.15);
+            --dashed-border: #d4d4d8;
+
+            --text: #18181b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+
+            --bubble-bg: #ffffff;
+            --bubble-win: #ebfbee;
+            --bubble-wrong: #fff5f5;
+
+            --card-sky-bg: #e7f5ff;
+            --card-sky-title: #075985;
+            --card-yellow-bg: #fff9db;
+            --card-yellow-title: #92400e;
+            --card-green-bg: #ebfbee;
+            --card-green-title: #065f46;
+            --card-rose-bg: #fff5f5;
+            --card-rose-title: #be123c;
+
+            --switch-off-bg: #e5dfd3;
+            --switch-on-bg: #40c057;
+            --switch-thumb: #ffffff;
+
+            --heart-empty: #e2e8f0;
+            --ground-shadow: rgba(24, 24, 27, 0.2);
+            --unlock-glow-bg: #fff9db;
+            --hint-correct-bg: #b2f2bb;
+            --hint-correct-text: #18181b;
+            --ball-outer-ring: rgba(24, 24, 27, 0.08);
+            --code-bg: #ffffff;
+        }
+
+        body.dark-mode {
+            --ink: #07090f;
+            --paper: #121622;
+            --dot-color: rgba(255, 255, 255, 0.065);
+            --top-glow: rgba(77, 171, 247, 0.08);
+            --overlay-start: rgba(18, 22, 34, 0.96);
+            --modal-backdrop: rgba(4, 6, 12, 0.78);
+
+            --panel: #1d2335;
+            --surface: #272f46;
+            --surface-hover: #333e5c;
+            --surface-muted: #232a3e;
+            --surface-locked: #171c2b;
+            --surface-locked-ball: #242b40;
+            --track-bg: #141926;
+            --divider: rgba(255, 255, 255, 0.14);
+            --dashed-border: #3a4563;
+
+            --text: #f4f1ea;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --bubble-bg: #272f46;
+            --bubble-win: #173827;
+            --bubble-wrong: #421d24;
+
+            --card-sky-bg: #172b42;
+            --card-sky-title: #74c0fc;
+            --card-yellow-bg: #362d17;
+            --card-yellow-title: #ffd43b;
+            --card-green-bg: #163324;
+            --card-green-title: #69db7c;
+            --card-rose-bg: #3b1c24;
+            --card-rose-title: #ff8787;
+
+            --switch-off-bg: #141926;
+            --switch-on-bg: #40c057;
+            --switch-thumb: #f8fafc;
+
+            --heart-empty: #334155;
+            --ground-shadow: rgba(0, 0, 0, 0.48);
+            --unlock-glow-bg: #3a3118;
+            --hint-correct-bg: #2f9e44;
+            --hint-correct-text: #ffffff;
+            --ball-outer-ring: rgba(255, 255, 255, 0.1);
+            --code-bg: #141926;
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: #f8fafc;
+            font-family: 'Balsamiq Sans', cursive, sans-serif;
+            background-color: var(--paper);
+            background-image:
+                radial-gradient(var(--dot-color) 1.4px, transparent 1.4px),
+                radial-gradient(circle at 50% 0%, var(--top-glow) 0%, transparent 70%);
+            background-size: 22px 22px, 100% 100%;
+            color: var(--text);
             user-select: none;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         .comic-font {
-            font-family: 'Comic Neue', cursive;
+            font-family: 'Shantell Sans', 'Balsamiq Sans', cursive;
         }
 
-        .shake {
-            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        .comic-title-stroke {
+            color: #ffd43b;
+            -webkit-text-stroke: 2px var(--ink);
+            text-shadow: 3px 4px 0px var(--ink);
+            paint-order: stroke fill;
         }
 
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-2px, 0, 0); }
-            20%, 80% { transform: translate3d(4px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-            40%, 60% { transform: translate3d(6px, 0, 0); }
+        .comic-title-blue {
+            color: #4dabf7;
+            -webkit-text-stroke: 2px var(--ink);
+            text-shadow: 3px 4px 0px var(--ink);
+            paint-order: stroke fill;
         }
 
-        .pop {
-            animation: pop 0.3s ease-out;
+        .text-main { color: var(--text); }
+        .text-sec { color: var(--text-secondary); }
+        .text-mut { color: var(--text-muted); }
+
+        .start-overlay {
+            background-color: var(--overlay-start);
         }
 
-        @keyframes pop {
-            0% { transform: scale(0.9); opacity: 0.8; }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); opacity: 1; }
+        .modal-overlay {
+            background-color: var(--modal-backdrop);
         }
 
+        /* Панели в стиле кадров комикса */
         .sketch-panel {
-            border-radius: 32px 18px 30px 20px / 20px 30px 18px 32px !important;
-            border: 4.5px solid #0f172a !important;
-            box-shadow: 6px 8px 0px #0f172a !important;
+            background-color: var(--panel);
+            color: var(--text);
+            border-radius: 26px 14px 24px 16px / 16px 24px 14px 26px !important;
+            border: 4px solid var(--ink) !important;
+            box-shadow: 7px 8px 0px var(--ink) !important;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         .sketch-box, .btn-option, .menu-btn, .diff-btn, .stat-card, .header-panel {
-            border-radius: 22px 12px 20px 10px / 10px 20px 12px 22px !important;
-            border: 3.5px solid #0f172a !important;
-            box-shadow: 4px 5px 0px #0f172a !important;
+            border-radius: 18px 10px 16px 11px / 11px 16px 10px 18px !important;
+            border: 3.5px solid var(--ink) !important;
+            box-shadow: 4px 5px 0px var(--ink) !important;
         }
 
-        .sketch-box:hover, .btn-option:hover:not(:disabled), .menu-btn:hover:not(:disabled) {
-            transform: translateY(-2px) rotate(-0.5deg) scale(1.01) !important;
-            box-shadow: 6px 7px 0px #0f172a !important;
+        .header-panel {
+            background-color: var(--panel);
+        }
+
+        .surface-box {
+            background-color: var(--surface);
+            color: var(--text);
+        }
+
+        .surface-btn {
+            background-color: var(--surface);
+            color: var(--text);
+        }
+
+        .surface-btn:hover:not(:disabled) {
+            background-color: var(--surface-hover);
+        }
+
+        .inactive-btn {
+            background-color: var(--surface-muted);
+            color: var(--text-secondary);
+        }
+
+        .inactive-btn:hover:not(:disabled) {
+            background-color: var(--surface-hover);
+            color: var(--text);
         }
 
         .sketch-badge {
-            border-radius: 14px 6px 12px 5px / 5px 12px 6px 14px !important;
-            border: 2.5px solid #0f172a !important;
-            box-shadow: 2.5px 3px 0px #0f172a !important;
+            border-radius: 12px 6px 11px 5px / 5px 11px 6px 12px !important;
+            border: 2.5px solid var(--ink) !important;
+            box-shadow: 2.5px 3px 0px var(--ink) !important;
         }
 
-        .sketch-bubble {
-            border-radius: 24px 10px 20px 12px / 12px 20px 10px 24px !important;
-            border: 3.5px solid #0f172a !important;
-            box-shadow: 4px 5px 0px #0f172a !important;
+        .card-sky { background-color: var(--card-sky-bg); color: var(--text); }
+        .card-sky-title { color: var(--card-sky-title); }
+        .card-yellow { background-color: var(--card-yellow-bg); color: var(--text); }
+        .card-yellow-title { color: var(--card-yellow-title); }
+        .card-green { background-color: var(--card-green-bg); color: var(--text); }
+        .card-green-title { color: var(--card-green-title); }
+        .card-rose { background-color: var(--card-rose-bg); color: var(--text); }
+        .card-rose-title { color: var(--card-rose-title); }
+
+        .comic-divider-v {
+            background-color: var(--divider);
         }
 
-        .cb-ball-main {
-            width: 440px;
-            height: 440px;
-            border-radius: 46% 54% 45% 55% / 54% 46% 55% 45% !important;
-            border: 6px solid #0f172a !important;
+        .comic-divider-h {
+            border-top: 3px dashed var(--dashed-border);
+        }
+
+        /* Комиксный переключатель (тумблер) */
+        .comic-switch {
             position: relative;
-            box-shadow: 
-                inset -24px -24px 0px rgba(0, 0, 0, 0.28),
-                6px 8px 0px #0f172a !important;
-            overflow: hidden;
-            background-color: #1e293b;
-            transform: rotate(-1.5deg);
+            display: inline-flex;
+            align-items: center;
+            width: 60px;
+            height: 32px;
+            flex-shrink: 0;
             cursor: pointer;
-            transition: transform 0.15s ease, border-radius 0.2s ease, width 0.3s ease, height 0.3s ease;
+        }
+
+        .comic-switch input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .comic-switch-track {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--switch-off-bg);
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            box-shadow: 2.5px 3px 0px var(--ink);
+            transition: background-color 0.2s ease;
+        }
+
+        .comic-switch-thumb {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            width: 22px;
+            height: 22px;
+            background-color: var(--switch-thumb);
+            border: 2.5px solid var(--ink);
+            border-radius: 50%;
+            box-shadow: 1px 1.5px 0px rgba(0, 0, 0, 0.25);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .comic-switch input:checked + .comic-switch-track {
+            background-color: var(--switch-on-bg);
+        }
+
+        .comic-switch input:checked + .comic-switch-track .comic-switch-thumb {
+            transform: translateX(26px);
+        }
+
+        .comic-switch input:focus-visible + .comic-switch-track {
+            outline: 3px solid #4dabf7;
+            outline-offset: 2px;
+        }
+
+        /* Комиксное облачко реплики с хвостиком */
+        .comic-bubble {
+            position: relative;
+            background-color: var(--bubble-bg);
+            color: var(--text);
+            border: 3.5px solid var(--ink);
+            border-radius: 22px 14px 20px 16px / 16px 20px 14px 22px;
+            box-shadow: 4px 5px 0px var(--ink);
+            max-width: 92%;
+            text-align: center;
+        }
+
+        .comic-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -17px;
+            left: 50%;
+            transform: translateX(-50%) skewX(-12deg);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 17px solid var(--ink);
+        }
+
+        .comic-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            left: 50%;
+            transform: translateX(-50%) skewX(-12deg);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 13px solid var(--bubble-bg);
+            transition: border-top-color 0.2s ease;
+        }
+
+        .comic-bubble.bubble-win {
+            background-color: var(--bubble-win);
+        }
+        .comic-bubble.bubble-win::after {
+            border-top-color: var(--bubble-win);
+        }
+
+        .comic-bubble.bubble-wrong {
+            background-color: var(--bubble-wrong);
+        }
+        .comic-bubble.bubble-wrong::after {
+            border-top-color: var(--bubble-wrong);
+        }
+
+        /* Кнопки меню и режимов */
+        .menu-btn, .diff-btn, .comic-btn {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+
+        .menu-btn:hover:not(:disabled),
+        .diff-btn:hover:not(:disabled),
+        .comic-btn:hover:not(:disabled) {
+            transform: translate(-1.5px, -2px) rotate(-0.4deg);
+            box-shadow: 6px 7px 0px var(--ink) !important;
+        }
+
+        .menu-btn:active:not(:disabled),
+        .diff-btn:active:not(:disabled),
+        .comic-btn:active:not(:disabled) {
+            transform: translate(2.5px, 3px);
+            box-shadow: 1.5px 2px 0px var(--ink) !important;
+        }
+
+        /* Варианты ответов */
+        .btn-option {
+            background-color: var(--surface);
+            color: var(--text);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+
+        .btn-option:hover:not(:disabled):not(.answer-correct):not(.answer-wrong) {
+            transform: translate(-2px, -2px) rotate(-0.3deg);
+            background-color: var(--surface-hover);
+            box-shadow: 6px 7px 0px var(--ink) !important;
+        }
+
+        .btn-option:active:not(:disabled):not(.answer-correct):not(.answer-wrong) {
+            transform: translate(2px, 3px);
+            box-shadow: 1.5px 2px 0px var(--ink) !important;
+        }
+
+        .btn-option.answer-correct {
+            background-color: #51cf66 !important;
+            color: #18181b !important;
+        }
+
+        .btn-option.answer-wrong {
+            background-color: #ff6b6b !important;
+            color: #ffffff !important;
+        }
+
+        .btn-option.answer-hint-correct {
+            background-color: var(--hint-correct-bg) !important;
+            color: var(--hint-correct-text) !important;
+        }
+
+        /* Сцена CountryBall + тень на полу (width: 100% критично для прямоугольных флагов!) */
+        .cb-stage {
+            width: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cb-ground-shadow {
+            width: 280px;
+            max-width: 70%;
+            height: 30px;
+            background: var(--ground-shadow);
+            border-radius: 50%;
+            margin-top: -10px;
+            z-index: 1;
+            animation: cbShadowIdle 2.8s ease-in-out infinite;
+            transition: opacity 0.2s ease;
+        }
+
+        /* Главный и менюшный CountryBall */
+        .cb-ball-main {
+            width: 390px;
+            height: 356px;
+            max-width: 82vw;
+            max-height: 74vw;
+            border-radius: 49% 51% 48% 52% / 54% 52% 48% 46% !important;
+            border: 6px solid var(--ink) !important;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+            background-color: var(--surface);
+            cursor: pointer;
+            box-shadow: 0 0 0 2px var(--ball-outer-ring);
+            animation: cbIdleBounce 2.8s ease-in-out infinite;
+            transition: border-radius 0.2s ease, width 0.25s ease, height 0.25s ease;
+        }
+
+        .cb-ball-main:hover {
+            filter: brightness(1.03);
         }
 
         .cb-ball-main:active {
-            transform: scale(0.97) rotate(-1.5deg);
+            transform: scale(1.04, 0.93) !important;
         }
 
         .cb-ball-menu {
-            width: 440px;
-            height: 440px;
-            border-radius: 45% 55% 47% 53% / 53% 47% 53% 47% !important;
-            border: 7px solid #0f172a !important;
+            width: 380px;
+            height: 348px;
+            max-width: 78vw;
+            max-height: 70vw;
+            border-radius: 51% 49% 50% 50% / 53% 54% 46% 47% !important;
+            border: 6.5px solid var(--ink) !important;
             position: relative;
-            box-shadow: 
-                inset -24px -24px 0px rgba(0, 0, 0, 0.28),
-                8px 10px 0px #0f172a !important;
+            z-index: 2;
             overflow: hidden;
-            background-color: #1e293b;
-            transition: transform 0.3s ease, border-radius 0.2s ease, width 0.3s ease, height 0.3s ease;
-            transform: rotate(1.5deg);
+            background-color: var(--surface);
+            box-shadow: 0 0 0 2px var(--ball-outer-ring);
+            animation: cbIdleBounce 3.1s ease-in-out infinite;
+            transition: border-radius 0.2s ease, width 0.25s ease, height 0.25s ease;
         }
 
         .cb-ball-gallery {
-            width: 84px;
-            height: 84px;
-            border-radius: 45% 55% 46% 54% / 54% 46% 54% 46% !important;
-            border: 3.5px solid #0f172a !important;
+            width: 88px;
+            height: 80px;
+            border-radius: 49% 51% 48% 52% / 53% 52% 48% 47% !important;
+            border: 3.5px solid var(--ink) !important;
             position: relative;
-            box-shadow: inset -4px -4px 0px rgba(0, 0, 0, 0.28), 3px 4px 0px #0f172a !important;
             overflow: hidden;
-            background-color: #1e293b;
+            background-color: var(--surface);
             flex-shrink: 0;
-            transition: border-radius 0.2s ease, width 0.3s ease, height 0.3s ease;
+            box-shadow: 2px 3px 0px rgba(0, 0, 0, 0.22);
+            transition: border-radius 0.2s ease, width 0.25s ease, height 0.25s ease;
         }
 
+        /* Объёмная комиксная светотень поверх флага */
+        .ball-shading {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            border-radius: inherit;
+            background:
+                radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 24%, transparent 45%),
+                radial-gradient(circle at 38% 34%, transparent 56%, rgba(0, 0, 0, 0.14) 84%, rgba(0, 0, 0, 0.28) 100%);
+            box-shadow:
+                inset -26px -22px 0px rgba(0, 0, 0, 0.18),
+                inset 10px 10px 0px rgba(255, 255, 255, 0.22);
+        }
+
+        .cb-ball-gallery .ball-shading {
+            box-shadow:
+                inset -7px -6px 0px rgba(0, 0, 0, 0.2),
+                inset 3px 3px 0px rgba(255, 255, 255, 0.22);
+        }
+
+        /* Значок злости (комиксная жилка) */
+        .anger-vein {
+            position: absolute;
+            top: 22px;
+            right: 26px;
+            z-index: 25;
+            pointer-events: none;
+            animation: pop 0.25s ease-out;
+        }
+
+        /* Исправленный режим прямоугольных флагов */
         body.square-flags-mode .cb-ball-main {
             width: 100% !important;
-            max-width: 480px !important;
+            max-width: 460px;
             height: auto !important;
-            align-self: center !important;
-            border-radius: 16px !important;
+            max-height: none !important;
+            aspect-ratio: 3 / 2;
+            border-radius: 14px !important;
+            border-width: 5px !important;
+            animation: none !important;
             transform: none !important;
-            box-shadow: 6px 8px 0px #0f172a !important;
+            box-shadow: 6px 8px 0px var(--ink) !important;
+        }
+
+        body.square-flags-mode .cb-ball-main:active {
+            transform: scale(0.98) !important;
         }
 
         body.square-flags-mode .cb-ball-menu {
             width: 100% !important;
-            max-width: 400px !important;
+            max-width: 390px;
             height: auto !important;
-            align-self: center !important;
-            border-radius: 16px !important;
+            max-height: none !important;
+            aspect-ratio: 3 / 2;
+            border-radius: 14px !important;
+            border-width: 5px !important;
+            animation: none !important;
             transform: none !important;
-            box-shadow: 6px 8px 0px #0f172a !important;
+            box-shadow: 6px 8px 0px var(--ink) !important;
         }
 
         body.square-flags-mode .cb-ball-gallery {
             width: 100% !important;
-            height: 75px !important;
+            height: 76px !important;
             border-radius: 10px !important;
             transform: none !important;
-            box-shadow: 3px 4px 0px #0f172a !important;
+            box-shadow: 3px 4px 0px var(--ink) !important;
+        }
+
+        body.square-flags-mode .ball-flag-bg {
+            background-size: contain;
         }
 
         body.square-flags-mode .cb-ball-gallery .ball-flag-bg {
-            width: 100% !important;
-            height: 100% !important;
-            position: absolute !important;
-            inset: 0 !important;
-            background-size: cover !important;
-            background-position: center !important;
+            background-size: cover;
         }
 
+        body.square-flags-mode .ball-shading,
+        body.square-flags-mode .cb-ground-shadow,
         body.square-flags-mode #ball-eyes,
         body.square-flags-mode #menu-ball-eyes,
-        body.square-flags-mode .cb-ball-gallery .absolute {
+        body.square-flags-mode .anger-vein,
+        body.square-flags-mode .cb-ball-gallery .gallery-eyes {
             display: none !important;
-        }
-
-        .new-unlocked-glow {
-            border-color: #fbbf24 !important;
-            animation: galleryGlowPulse 1.4s ease-in-out infinite alternate !important;
-        }
-
-        @keyframes galleryGlowPulse {
-            0% {
-                box-shadow: 0 0 15px #f59e0b, 0 0 30px #f59e0b, 4px 5px 0px #0f172a !important;
-                border-color: #f59e0b !important;
-            }
-            100% {
-                box-shadow: 0 0 25px #fbbf24, 0 0 45px #fbbf24, 4px 5px 0px #0f172a !important;
-                border-color: #fef08a !important;
-            }
         }
 
         .ball-flag-bg {
@@ -184,145 +545,272 @@
             background-repeat: no-repeat;
         }
 
-        body.square-flags-mode .ball-flag-bg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            background-size: cover;
-        }
-
+        /* Глазки для мини-шаров в галерее */
         .cb-eye-mini {
-            width: 14px;
-            height: 18px;
+            width: 15px;
+            height: 19px;
             background-color: #ffffff;
-            border: 2px solid #0f172a;
-            border-radius: 50%;
+            border: 2.5px solid #18181b;
+            border-radius: 48% 52% 48% 52% / 52% 48% 52% 48%;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
         }
 
-        .btn-option {
-            transition: all 0.2s ease;
+        /* Моргание обычных глаз */
+        .cb-eyes-blink {
+            animation: cbBlink 4.8s infinite;
+            transform-origin: center;
         }
 
-        .btn-option:hover:not(:disabled):not(.bg-emerald-600):not(.bg-rose-600) {
-            transform: translateX(6px);
-            background-color: #334155;
-            border-color: #38bdf8;
+        /* Сердечки с черной обводкой */
+        .comic-heart-full {
+            color: #ff4d4f;
+            -webkit-text-stroke: 1.5px var(--ink);
+            filter: drop-shadow(1px 2px 0px var(--ink));
         }
 
-        .menu-btn {
-            transition: all 0.2s ease;
-        }
-        
-        .menu-btn:hover:not(:disabled) {
-            transform: translateX(8px);
+        .comic-heart-empty {
+            color: var(--heart-empty);
+            -webkit-text-stroke: 1.5px var(--ink);
         }
 
+        /* Карточки галереи */
+        .gallery-card-unlocked {
+            background-color: var(--surface);
+            color: var(--text);
+        }
+
+        .gallery-card-locked {
+            background-color: var(--surface-locked);
+            color: var(--text-muted);
+            opacity: 0.82;
+        }
+
+        .gallery-ball-locked {
+            background-color: var(--surface-locked-ball);
+        }
+
+        /* Подсветка нового открытого шара в коллекции */
+        .new-unlocked-glow {
+            background-color: var(--unlock-glow-bg) !important;
+            animation: galleryGlowPulse 1.3s ease-in-out infinite alternate !important;
+        }
+
+        @keyframes galleryGlowPulse {
+            0% {
+                box-shadow: 0 0 0 3px #ffd43b, 4px 5px 0px var(--ink) !important;
+            }
+            100% {
+                box-shadow: 0 0 18px 4px #fcc419, 4px 5px 0px var(--ink) !important;
+            }
+        }
+
+        /* Анимации персонажа */
+        @keyframes cbIdleBounce {
+            0%, 100% { transform: translateY(0px) scale(1, 1) rotate(-1deg); }
+            50% { transform: translateY(-7px) scale(0.985, 1.02) rotate(0.8deg); }
+        }
+
+        @keyframes cbShadowIdle {
+            0%, 100% { transform: scale(1, 1); opacity: 0.25; }
+            50% { transform: scale(0.9, 0.85); opacity: 0.14; }
+        }
+
+        @keyframes cbBlink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.08); }
+        }
+
+        .cb-hop {
+            animation: cbHop 0.55s cubic-bezier(0.28, 0.84, 0.42, 1) !important;
+        }
+
+        @keyframes cbHop {
+            0% { transform: translateY(0) scale(1, 1); }
+            20% { transform: translateY(6px) scale(1.08, 0.9); }
+            55% { transform: translateY(-28px) scale(0.94, 1.07) rotate(2deg); }
+            80% { transform: translateY(4px) scale(1.05, 0.94); }
+            100% { transform: translateY(0) scale(1, 1); }
+        }
+
+        .shake {
+            animation: shake 0.42s cubic-bezier(.36,.07,.19,.97) both !important;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-4px, 0, 0) rotate(-3deg); }
+            20%, 80% { transform: translate3d(6px, 0, 0) rotate(3deg); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0) rotate(-4deg); }
+            40%, 60% { transform: translate3d(8px, 0, 0) rotate(4deg); }
+        }
+
+        .pop {
+            animation: pop 0.28s ease-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0.75; }
+            60% { transform: scale(1.04); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Кастомный комиксный скроллбар */
         .custom-scroll::-webkit-scrollbar {
-            width: 8px;
+            width: 10px;
         }
         .custom-scroll::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.6);
-            border-radius: 4px;
+            background: var(--track-bg);
+            border-radius: 8px;
+            border: 2px solid var(--ink);
         }
         .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(51, 65, 85, 0.8);
-            border-radius: 4px;
+            background: #ffd43b;
+            border-radius: 8px;
+            border: 2px solid var(--ink);
         }
         .custom-scroll::-webkit-scrollbar-thumb:hover {
-            background: rgba(71, 85, 105, 1);
+            background: #fcc419;
+        }
+
+        .combo-hot {
+            color: #fd7e14 !important;
+            transform: scale(1.12);
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+
+        /* Комиксное уведомление (тост) */
+        .comic-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: var(--panel);
+            color: var(--text);
+            border: 3.5px solid var(--ink);
+            border-radius: 18px 10px 16px 11px / 11px 16px 10px 18px;
+            box-shadow: 5px 6px 0px var(--ink);
+            padding: 12px 22px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comic-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between overflow-hidden">
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
     <!-- Начальное меню -->
-    <div id="start-screen" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md flex items-center justify-center z-50 p-6">
-        <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+    <div id="start-screen" class="fixed inset-0 start-overlay backdrop-blur-sm flex items-center justify-center z-50 p-4 sm:p-6 overflow-y-auto">
+        <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center my-auto">
             
-            <div class="md:col-span-6 flex flex-col justify-center space-y-4 bg-slate-900/90 sketch-panel p-8 backdrop-blur-lg">
-                <div class="flex items-center space-x-3 mb-1">
-                    <span class="text-4xl">🌍</span>
+            <div class="md:col-span-6 flex flex-col justify-center space-y-4 sketch-panel p-6 sm:p-8">
+                <div class="flex items-center gap-3.5 mb-1">
+                    <!-- Мини-лого Polandball -->
+                    <div class="w-12 h-11 rounded-full border-[3.5px] border-zinc-950 overflow-hidden relative flex-shrink-0 shadow-[3px_3px_0_#07090f] bg-white" style="border-radius: 50% 50% 48% 52% / 54% 52% 48% 46%;">
+                        <div class="absolute inset-x-0 top-0 h-1/2 bg-[#dc143c]"></div>
+                        <div class="absolute inset-x-0 bottom-0 h-1/2 bg-white"></div>
+                        <div class="absolute inset-0 flex items-center justify-center gap-1 pt-0.5">
+                            <span class="w-2.5 h-3 bg-white border-2 border-zinc-950 rounded-full"></span>
+                            <span class="w-2.5 h-3 bg-white border-2 border-zinc-950 rounded-full"></span>
+                        </div>
+                    </div>
                     <div>
-                        <h1 class="text-4xl font-black text-white tracking-wide comic-font bg-clip-text text-transparent bg-gradient-to-r from-sky-400 to-indigo-400">
-                            CountryBalls Guesser 
+                        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-wide comic-font leading-none">
+                            <span class="comic-title-stroke">CountryBalls</span>
+                            <span class="comic-title-blue">Guesser</span>
                         </h1>
-                        <p class="text-slate-400 text-xs mt-0.5" id="dynamic-insult-phrase">Польша снова не может в космос...</p>
+                        <p class="text-sec text-xs sm:text-sm font-bold mt-1.5 leading-snug" id="dynamic-insult-phrase">Польша снова не может в космос...</p>
                     </div>
                 </div>
 
                 <!-- Выбор режима игры -->
                 <div class="space-y-2">
-                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Режим игры:</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="setGameMode('world')" id="mode-world" class="diff-btn py-2.5 px-2 bg-sky-600 text-xs font-bold text-white transition text-center">
-                            🌍 Весь Мир<br><span class="text-[10px] text-sky-200 font-normal">Все страны</span>
+                    <label class="block text-xs font-extrabold text-sec uppercase tracking-wider">Режим игры:</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="setGameMode('world')" id="mode-world" class="diff-btn py-2.5 px-2 bg-[#ffd43b] text-sm font-extrabold text-zinc-900 text-center cursor-pointer">
+                            🌍 Весь Мир<br><span class="text-[11px] opacity-80 font-bold">Все страны</span>
                         </button>
-                        <button onclick="setGameMode('russia')" id="mode-russia" class="diff-btn py-2.5 px-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition text-center">
-                            🇷🇺 Россия<br><span class="text-[10px] text-emerald-400 font-normal">Флаги регионов РФ</span>
+                        <button onclick="setGameMode('russia')" id="mode-russia" class="diff-btn py-2.5 px-2 inactive-btn text-sm font-extrabold text-center cursor-pointer">
+                            🇷🇺 Россия<br><span class="text-[11px] text-emerald-500 font-bold">Флаги регионов РФ</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Сложность (активна только для режима Весь Мир) -->
                 <div class="space-y-2" id="difficulty-section">
-                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Сложность (Мир):</label>
+                    <label class="block text-xs font-extrabold text-sec uppercase tracking-wider">Сложность (Мир):</label>
                     <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setDifficulty('easy')" id="diff-easy" class="diff-btn py-2.5 px-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition text-center">
-                            Легкий<br><span class="text-[10px] text-sky-400 font-normal">Тир 1 (16)</span>
+                        <button onclick="setDifficulty('easy')" id="diff-easy" class="diff-btn py-2 px-1.5 inactive-btn text-xs font-extrabold text-center cursor-pointer">
+                            Легкий<br><span class="text-[10px] opacity-80 font-bold">Тир 1 (16)</span>
                         </button>
-                        <button onclick="setDifficulty('medium')" id="diff-medium" class="diff-btn py-2.5 px-1.5 bg-sky-600 text-xs font-bold text-white transition text-center">
-                            Средний<br><span class="text-[10px] text-sky-200 font-normal">Тир 1–2 (63)</span>
+                        <button onclick="setDifficulty('medium')" id="diff-medium" class="diff-btn py-2 px-1.5 bg-[#4dabf7] text-xs font-extrabold text-zinc-900 text-center cursor-pointer">
+                            Средний<br><span class="text-[10px] opacity-80 font-bold">Тир 1–2 (63)</span>
                         </button>
-                        <button onclick="setDifficulty('hard')" id="diff-hard" class="diff-btn py-2.5 px-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition text-center">
-                            Сложный<br><span class="text-[10px] text-amber-400 font-normal">Тир 1–3 (150+)</span>
+                        <button onclick="setDifficulty('hard')" id="diff-hard" class="diff-btn py-2 px-1.5 inactive-btn text-xs font-extrabold text-center cursor-pointer">
+                            Сложный<br><span class="text-[10px] opacity-80 font-bold">Тир 1–3 (150+)</span>
                         </button>
                     </div>
                 </div>
 
                 <div id="loading-container" class="w-full">
-                    <div class="flex justify-between text-xs text-slate-400 mb-1">
-                        <span id="loading-text">Загрузка ресурсов...</span>
+                    <div class="flex justify-between text-xs font-bold text-sec mb-1">
+                        <span id="loading-text">Загрузка флагов...</span>
                         <span id="loading-percent">0%</span>
                     </div>
-                    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
-                        <div id="loading-bar" class="bg-sky-500 h-full w-0 transition-all duration-150"></div>
+                    <div class="w-full h-3.5 rounded-full overflow-hidden border-[2.5px] border-[var(--ink)]" style="background-color: var(--track-bg);">
+                        <div id="loading-bar" class="bg-[#40c057] h-full w-0 transition-all duration-150"></div>
                     </div>
                 </div>
 
                 <div class="flex flex-col space-y-2.5 pt-1">
-                    <button id="start-btn" onclick="startGame()" disabled class="menu-btn w-full py-3.5 bg-slate-800 text-slate-500 font-bold rounded-2xl shadow-lg cursor-not-allowed text-base flex items-center justify-center gap-3 border border-slate-700">
+                    <button id="start-btn" onclick="startGame()" disabled class="menu-btn w-full py-3.5 inactive-btn font-extrabold cursor-not-allowed text-base flex items-center justify-center gap-3 opacity-70">
                         <i class="fas fa-play text-sm"></i> <span>Загрузка...</span>
                     </button>
                     
-                    <button onclick="openLeaderboard()" class="menu-btn w-full py-3 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 font-bold rounded-2xl border border-slate-700 transition text-sm flex items-center justify-start px-6 gap-3">
-                        <i class="fas fa-trophy text-amber-400 w-5"></i> <span>Рекорды</span>
-                    </button>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="openLeaderboard()" class="menu-btn surface-btn w-full py-2.5 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fas fa-trophy text-amber-500"></i> <span>Рекорды</span>
+                        </button>
 
-                    <button onclick="openGallery()" class="menu-btn w-full py-3 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 font-bold rounded-2xl border border-slate-700 transition text-sm flex items-center justify-start px-6 gap-3">
-                        <i class="fas fa-book-atlas text-sky-400 w-5"></i> <span>Коллекция</span>
-                    </button>
+                        <button onclick="openGallery()" class="menu-btn surface-btn w-full py-2.5 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fas fa-book-atlas text-sky-500"></i> <span>Коллекция</span>
+                        </button>
 
-                    <button onclick="openSettings()" class="menu-btn w-full py-3 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 font-bold rounded-2xl border border-slate-700 transition text-sm flex items-center justify-start px-6 gap-3">
-                        <i class="fas fa-cog text-indigo-400 w-5"></i> <span>Настройки</span>
-                    </button>
+                        <button onclick="openSettings()" class="menu-btn surface-btn w-full py-2.5 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fas fa-cog text-indigo-400"></i> <span>Настройки</span>
+                        </button>
 
-                    <button onclick="openRules()" class="menu-btn w-full py-3 bg-slate-800/90 hover:bg-slate-700/80 text-slate-200 font-bold rounded-2xl border border-slate-700 transition text-sm flex items-center justify-start px-6 gap-3">
-                        <i class="fas fa-book-open text-emerald-400 w-5"></i> <span>Как играть и правила</span>
-                    </button>
+                        <button onclick="openRules()" class="menu-btn surface-btn w-full py-2.5 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fas fa-book-open text-emerald-500"></i> <span>Правила</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div class="md:col-span-6 flex flex-col items-center justify-center relative">
-                <div id="menu-speech-bubble" class="mb-4 bg-white text-slate-900 text-sm font-bold px-5 py-2.5 rounded-2xl shadow-xl border-2 border-slate-900 pop comic-font transition-all duration-300">
+            <div class="md:col-span-6 flex flex-col items-center justify-center relative py-2 w-full">
+                <div id="menu-speech-bubble" class="comic-bubble mb-6 text-sm sm:text-base font-bold px-5 py-3 pop comic-font transition-all duration-300">
                     Siemanko!
                 </div>
 
-                <div id="menu-countryball-container" class="cb-ball-menu flex items-center justify-center pop">
-                    <div id="menu-ball-flag" class="ball-flag-bg"></div>
-                    <div id="menu-ball-eyes" class="absolute inset-0 flex items-center justify-center gap-2 pointer-events-none z-10 pt-1"></div>
+                <div class="cb-stage">
+                    <div id="menu-countryball-container" class="cb-ball-menu flex items-center justify-center pop">
+                        <div id="menu-ball-flag" class="ball-flag-bg"></div>
+                        <div class="ball-shading"></div>
+                        <div id="menu-ball-eyes" class="absolute inset-0 flex items-center justify-center gap-3 pointer-events-none z-10 pb-3"></div>
+                    </div>
+                    <div class="cb-ground-shadow"></div>
                 </div>
 
-                <div id="menu-country-name" class="mt-4 text-xs font-semibold uppercase tracking-widest text-slate-400 bg-slate-900/60 px-4 py-1.5 rounded-full border border-slate-800">
+                <div id="menu-country-name" class="mt-4 text-xs font-extrabold uppercase tracking-widest text-zinc-900 bg-[#ffd43b] px-4 py-1.5 sketch-badge">
                     Poland
                 </div>
             </div>
@@ -331,93 +819,167 @@
     </div>
 
     <!-- Модальное окно: Настройки -->
-    <div id="settings-screen" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md hidden flex-col items-center justify-center z-50 p-6">
-        <div class="bg-slate-900 sketch-panel p-8 max-w-md w-full flex flex-col pop">
-            <div class="flex justify-between items-center mb-6">
+    <div id="settings-screen" class="fixed inset-0 modal-overlay backdrop-blur-xs hidden flex-col items-center justify-center z-50 p-4">
+        <div class="sketch-panel p-6 sm:p-8 max-w-md w-full flex flex-col pop">
+            <div class="flex justify-between items-center mb-5">
                 <div>
-                    <h2 class="text-2xl font-extrabold text-white">Настройки</h2>
-                    <p class="text-xs text-slate-400 mt-1">Параметры отображения игры</p>
+                    <h2 class="text-2xl font-extrabold text-main comic-font">Настройки</h2>
+                    <p class="text-xs font-bold text-mut mt-0.5">Параметры отображения игры</p>
                 </div>
-                <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-lg font-bold px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl transition">✕</button>
+                <button onclick="closeSettings()" class="sketch-badge bg-[#ff8787] hover:bg-[#fa5252] text-zinc-900 text-base font-extrabold px-3 py-1 transition cursor-pointer">✕</button>
             </div>
             
-            <div class="space-y-4">
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex items-center justify-between">
-                    <label for="square-flags-toggle" class="text-xs font-semibold text-slate-300 cursor-pointer flex items-center gap-2.5">
-                        <i class="fas fa-flag text-sky-400 text-base"></i> Прямоугольные флаги вместо шаров
-                    </label>
-                    <input type="checkbox" id="square-flags-toggle" onchange="toggleSquareFlags(this.checked)" class="w-5 h-5 accent-sky-500 rounded cursor-pointer">
-                </div>
+            <div class="space-y-3.5">
+                <!-- Переключатель: Прямоугольные флаги -->
+                <label for="square-flags-toggle" class="sketch-box surface-box p-4 flex items-center justify-between gap-3 cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl border-2 border-[var(--ink)] bg-[#4dabf7] text-zinc-900 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-flag text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-extrabold text-main leading-tight">Прямоугольные флаги</div>
+                            <div class="text-[11px] font-bold text-mut mt-0.5">Обычные флаги вместо шаров</div>
+                        </div>
+                    </div>
+                    <span class="comic-switch">
+                        <input type="checkbox" id="square-flags-toggle" onchange="toggleSquareFlags(this.checked)">
+                        <span class="comic-switch-track">
+                            <span class="comic-switch-thumb"></span>
+                        </span>
+                    </span>
+                </label>
+
+                <!-- Переключатель: Темный режим -->
+                <label for="dark-mode-toggle" class="sketch-box surface-box p-4 flex items-center justify-between gap-3 cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl border-2 border-[var(--ink)] bg-[#9775fa] text-zinc-900 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-moon text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-extrabold text-main leading-tight">Темный режим</div>
+                            <div class="text-[11px] font-bold text-mut mt-0.5">Ночная тема комикса</div>
+                        </div>
+                    </div>
+                    <span class="comic-switch">
+                        <input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode(this.checked)">
+                        <span class="comic-switch-track">
+                            <span class="comic-switch-thumb"></span>
+                        </span>
+                    </span>
+                </label>
 
                 <!-- Кнопка сброса скачанных флагов -->
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <div class="text-xs font-semibold text-slate-300 flex items-center gap-2.5">
-                            <i class="fas fa-sync-alt text-amber-400 text-base"></i> Сброс кэша флагов
+                <div class="sketch-box surface-box p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl border-2 border-[var(--ink)] bg-[#ffd43b] text-zinc-900 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-sync-alt text-sm"></i>
                         </div>
-                        <div class="text-[10px] text-slate-400 mt-0.5">Перезагрузить все флаги заново</div>
+                        <div>
+                            <div class="text-sm font-extrabold text-main leading-tight">Сброс кэша флагов</div>
+                            <div class="text-[11px] font-bold text-mut mt-0.5">Перезагрузить все флаги заново</div>
+                        </div>
                     </div>
-                    <button onclick="resetDownloadedFlags()" class="py-2 px-3.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl transition text-xs flex items-center gap-1.5 cursor-pointer">
+                    <button onclick="resetDownloadedFlags()" class="sketch-badge py-2 px-3 bg-[#ffd43b] hover:bg-[#fcc419] text-zinc-900 font-extrabold transition text-xs flex items-center gap-1.5 cursor-pointer flex-shrink-0">
+                        <i class="fas fa-sync-alt"></i> Обновить
+                    </button>
+                </div>
+
+                <!-- Кнопка сброса игрового прогресса -->
+                <div class="sketch-box card-rose p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl border-2 border-[var(--ink)] bg-[#ff6b6b] text-white flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-eraser text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-extrabold text-main leading-tight">Сброс прогресса</div>
+                            <div class="text-[11px] font-bold text-mut mt-0.5">Очистить рекорды и коллекцию</div>
+                        </div>
+                    </div>
+                    <button onclick="openResetProgressModal()" class="sketch-badge py-2 px-3 bg-[#ff6b6b] hover:bg-[#fa5252] text-white font-extrabold transition text-xs flex items-center gap-1.5 cursor-pointer flex-shrink-0">
                         <i class="fas fa-trash-alt"></i> Сбросить
                     </button>
                 </div>
             </div>
 
-            <div class="pt-6 mt-4 border-t border-slate-800">
-                <button onclick="closeSettings()" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-2xl transition text-sm">
-                    Готово
+            <div class="pt-5 mt-5 comic-divider-h">
+                <button onclick="closeSettings()" class="comic-btn sketch-box w-full py-3 bg-[#40c057] hover:bg-[#37b24d] text-zinc-900 font-extrabold text-sm cursor-pointer">
+                    Готово!
                 </button>
             </div>
         </div>
     </div>
 
+    <!-- Модальное окно подтверждения сброса прогресса -->
+    <div id="reset-progress-modal" onclick="closeResetProgressModal()" class="fixed inset-0 modal-overlay backdrop-blur-xs hidden flex-col items-center justify-center z-[60] p-4">
+        <div class="sketch-panel p-6 sm:p-7 max-w-sm w-full text-center pop" onclick="event.stopPropagation()">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl border-[3.5px] border-[var(--ink)] bg-[#ff6b6b] text-white flex items-center justify-center text-2xl shadow-[3px_4px_0_var(--ink)]">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-main comic-font mb-2">Сбросить прогресс?</h3>
+            <p class="text-xs sm:text-sm font-bold text-sec leading-relaxed mb-5">
+                Все ваши <strong>рекорды</strong> и открытая <strong>коллекция CountryBalls</strong> будут безвозвратно удалены. Настройки темы и флагов сохранятся.
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeResetProgressModal()" class="comic-btn sketch-box surface-btn py-2.5 px-3 font-extrabold text-sm cursor-pointer">
+                    Отмена
+                </button>
+                <button onclick="confirmResetProgress()" class="comic-btn sketch-box py-2.5 px-3 bg-[#ff6b6b] hover:bg-[#fa5252] text-white font-extrabold text-sm cursor-pointer">
+                    Да, сбросить!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомление-тост -->
+    <div id="comic-toast" class="comic-toast" role="status" aria-live="polite"></div>
+
     <!-- Модальное окно: Правила игры и начисления очков -->
-    <div id="rules-screen" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md hidden flex-col items-center justify-center z-50 p-6">
-        <div class="bg-slate-900 sketch-panel p-8 max-w-xl w-full max-h-[90vh] flex flex-col pop">
-            <div class="flex justify-between items-center mb-6">
+    <div id="rules-screen" class="fixed inset-0 modal-overlay backdrop-blur-xs hidden flex-col items-center justify-center z-50 p-4">
+        <div class="sketch-panel p-6 sm:p-8 max-w-xl w-full max-h-[90vh] flex flex-col pop">
+            <div class="flex justify-between items-center mb-5">
                 <div>
-                    <h2 class="text-2xl font-extrabold text-white">Как играть и правила</h2>
-                    <p class="text-xs text-slate-400 mt-1">Всё, что нужно знать о шарах и очках</p>
+                    <h2 class="text-2xl font-extrabold text-main comic-font">Как играть и правила</h2>
+                    <p class="text-xs font-bold text-mut mt-0.5">Всё, что нужно знать о шарах и очках</p>
                 </div>
-                <button onclick="closeRules()" class="text-slate-400 hover:text-white text-lg font-bold px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl transition">✕</button>
+                <button onclick="closeRules()" class="sketch-badge bg-[#ff8787] hover:bg-[#fa5252] text-zinc-900 text-base font-extrabold px-3 py-1 transition cursor-pointer">✕</button>
             </div>
             
-            <div class="space-y-4 overflow-y-auto pr-2 custom-scroll flex-grow text-sm text-slate-300">
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2">
-                    <h3 class="font-bold text-sky-400 flex items-center gap-2"><i class="fas fa-gamepad"></i> Цель игры</h3>
-                    <p class="text-xs leading-relaxed text-slate-300">
-                        Вам показывается раскрашенный в цвета флага персонаж-Countryball (или региональный шар). Ваша задача — правильно угадать название из 5 предложенных вариантов.
+            <div class="space-y-3.5 overflow-y-auto pr-2 custom-scroll flex-grow text-sm">
+                <div class="sketch-box card-sky p-4 space-y-1.5">
+                    <h3 class="font-extrabold card-sky-title flex items-center gap-2"><i class="fas fa-gamepad"></i> Цель игры</h3>
+                    <p class="text-xs sm:text-sm leading-relaxed text-main">
+                        Вам показывается раскрашенный в цвета флага персонаж-CountryBall (или региональный шар). Угадайте правильное название из 5 вариантов. Можно нажимать клавиши <strong>1–5</strong>!
                     </p>
                 </div>
 
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2">
-                    <h3 class="font-bold text-amber-400 flex items-center gap-2"><i class="fas fa-calculator"></i> Правила начисления счета</h3>
-                    <ul class="text-xs space-y-2 text-slate-300 list-disc pl-4">
-                        <li>За каждый правильный ответ начисляется базовая награда: <strong class="text-sky-400">10 очков</strong>.</li>
-                        <li>Работает система <strong>комбо</strong>: за каждый последующий правильный ответ подряд вы получаете бонусные очки (<strong class="text-amber-400">+2 очка за каждый уровень комбо</strong>).</li>
-                        <li>Формула расчета: <code class="bg-slate-900 px-2 py-0.5 rounded text-sky-300 font-mono">10 + (комбо × 2)</code>.</li>
-                        <li>При ошибке комбо сбрасывается до <strong class="text-rose-400">0x</strong>, и вы теряете одну из 5 жизней.</li>
+                <div class="sketch-box card-yellow p-4 space-y-1.5">
+                    <h3 class="font-extrabold card-yellow-title flex items-center gap-2"><i class="fas fa-calculator"></i> Правила начисления счета</h3>
+                    <ul class="text-xs sm:text-sm space-y-1.5 text-main list-disc pl-4">
+                        <li>За каждый правильный ответ: <strong class="card-sky-title">10 очков</strong>.</li>
+                        <li>Система <strong>комбо</strong>: за каждый правильный ответ подряд добавляется <strong class="card-yellow-title">+2 очка за уровень комбо</strong>.</li>
+                        <li>Формула: <code class="border-2 border-[var(--ink)] px-2 py-0.5 rounded font-bold text-main" style="background-color: var(--code-bg);">10 + (комбо × 2)</code>.</li>
+                        <li>При ошибке комбо сбрасывается до <strong class="card-rose-title">0x</strong>, и вы теряете 1 жизнь.</li>
                     </ul>
                 </div>
 
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2">
-                    <h3 class="font-bold text-indigo-400 flex items-center gap-2"><i class="fas fa-layer-group"></i> Режимы игры</h3>
-                    <ul class="text-xs space-y-1.5 text-slate-300 list-disc pl-4">
-                        <li><strong>Весь Мир:</strong> все страны мира (с выбором сложности по тирам).</li>
-                        <li><strong>Россия:</strong> флаги и гербы субъектов и регионов Российской Федерации.</li>
+                <div class="sketch-box card-green p-4 space-y-1.5">
+                    <h3 class="font-extrabold card-green-title flex items-center gap-2"><i class="fas fa-layer-group"></i> Режимы игры</h3>
+                    <ul class="text-xs sm:text-sm space-y-1 text-main list-disc pl-4">
+                        <li><strong>Весь Мир:</strong> страны мира с выбором сложности по тирам.</li>
+                        <li><strong>Россия:</strong> флаги и гербы субъектов Российской Федерации.</li>
                     </ul>
                 </div>
 
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2">
-                    <h3 class="font-bold text-rose-400 flex items-center gap-2"><i class="fas fa-heart"></i> Жизни и Конец игры</h3>
-                    <p class="text-xs leading-relaxed text-slate-300">
-                        У вас есть 5 жизней (сердец). Каждая ошибка отнимает 1 жизнь. Когда жизней не остается, игра завершается, а ваш результат записывается в рекорды.
+                <div class="sketch-box card-rose p-4 space-y-1.5">
+                    <h3 class="font-extrabold card-rose-title flex items-center gap-2"><i class="fas fa-heart"></i> Жизни и Конец игры</h3>
+                    <p class="text-xs sm:text-sm leading-relaxed text-main">
+                        У вас есть 5 жизней. Каждая ошибка отнимает 1 сердце. Когда жизней не остаётся, игра завершается, а ваш лучший счет сохраняется в рекордах.
                     </p>
                 </div>
             </div>
 
-            <div class="pt-4 mt-2 border-t border-slate-800">
-                <button onclick="closeRules()" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-2xl transition text-sm">
+            <div class="pt-4 mt-4 comic-divider-h">
+                <button onclick="closeRules()" class="comic-btn sketch-box w-full py-3 bg-[#ffd43b] hover:bg-[#fcc419] text-zinc-900 font-extrabold text-sm cursor-pointer">
                     Понятно, в бой!
                 </button>
             </div>
@@ -425,149 +987,174 @@
     </div>
 
     <!-- Рекорды -->
-    <div id="leaderboard-screen" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md hidden flex-col items-center justify-center z-50 p-6">
-        <div class="bg-slate-900 sketch-panel p-8 max-w-md w-full flex flex-col pop">
-            <div class="flex justify-between items-center mb-6">
+    <div id="leaderboard-screen" class="fixed inset-0 modal-overlay backdrop-blur-xs hidden flex-col items-center justify-center z-50 p-4">
+        <div class="sketch-panel p-6 sm:p-8 max-w-md w-full flex flex-col pop">
+            <div class="flex justify-between items-center mb-5">
                 <div>
-                    <h2 class="text-2xl font-extrabold text-white">Рекорды</h2>
-                    <p class="text-xs text-slate-400 mt-1">Лучшие очки по режимам</p>
+                    <h2 class="text-2xl font-extrabold text-main comic-font">🏆 Рекорды</h2>
+                    <p class="text-xs font-bold text-mut mt-0.5">Лучшие очки по режимам</p>
                 </div>
-                <button onclick="closeLeaderboard()" class="text-slate-400 hover:text-white text-lg font-bold px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl transition">✕</button>
+                <button onclick="closeLeaderboard()" class="sketch-badge bg-[#ff8787] hover:bg-[#fa5252] text-zinc-900 text-base font-extrabold px-3 py-1 transition cursor-pointer">✕</button>
             </div>
             
-            <div class="space-y-4">
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex justify-between items-center">
+            <div class="space-y-3">
+                <div class="sketch-box card-sky p-4 flex justify-between items-center">
                     <div>
-                        <div class="text-sm font-bold text-sky-400">Мир: Легкий</div>
-                        <div class="text-xs text-slate-400">Тир 1 (16 стран)</div>
+                        <div class="text-sm font-extrabold card-sky-title">Мир: Легкий</div>
+                        <div class="text-xs font-bold text-sec">Тир 1 (16 стран)</div>
                     </div>
-                    <div id="best-world-easy" class="text-2xl font-black text-emerald-400">0</div>
+                    <div id="best-world-easy" class="text-2xl font-extrabold text-main comic-font">0</div>
                 </div>
 
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex justify-between items-center">
+                <div class="sketch-box card-yellow p-4 flex justify-between items-center">
                     <div>
-                        <div class="text-sm font-bold text-indigo-400">Мир: Средний</div>
-                        <div class="text-xs text-slate-400">Тир 1–2 (63 страны)</div>
+                        <div class="text-sm font-extrabold card-yellow-title">Мир: Средний</div>
+                        <div class="text-xs font-bold text-sec">Тир 1–2 (63 страны)</div>
                     </div>
-                    <div id="best-world-medium" class="text-2xl font-black text-emerald-400">0</div>
+                    <div id="best-world-medium" class="text-2xl font-extrabold text-main comic-font">0</div>
                 </div>
 
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex justify-between items-center">
+                <div class="sketch-box card-rose p-4 flex justify-between items-center">
                     <div>
-                        <div class="text-sm font-bold text-amber-400">Мир: Сложный</div>
-                        <div class="text-xs text-slate-400">Тир 1–3 (150+ стран)</div>
+                        <div class="text-sm font-extrabold card-rose-title">Мир: Сложный</div>
+                        <div class="text-xs font-bold text-sec">Тир 1–3 (150+ стран)</div>
                     </div>
-                    <div id="best-world-hard" class="text-2xl font-black text-emerald-400">0</div>
+                    <div id="best-world-hard" class="text-2xl font-extrabold text-main comic-font">0</div>
                 </div>
 
-                <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex justify-between items-center">
+                <div class="sketch-box card-green p-4 flex justify-between items-center">
                     <div>
-                        <div class="text-sm font-bold text-emerald-400">Регионы России</div>
-                        <div class="text-xs text-slate-400">Субъекты РФ</div>
+                        <div class="text-sm font-extrabold card-green-title">Регионы России</div>
+                        <div class="text-xs font-bold text-sec">Субъекты РФ</div>
                     </div>
-                    <div id="best-russia" class="text-2xl font-black text-emerald-400">0</div>
+                    <div id="best-russia" class="text-2xl font-extrabold text-main comic-font">0</div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Галерея -->
-    <div id="gallery-screen" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md hidden flex-col items-center justify-center z-50 p-6">
-        <div class="bg-slate-900 sketch-panel p-8 max-w-5xl w-full max-h-[90vh] flex flex-col pop">
-            <div class="flex justify-between items-center mb-6">
+    <div id="gallery-screen" class="fixed inset-0 modal-overlay backdrop-blur-xs hidden flex-col items-center justify-center z-50 p-4 sm:p-6">
+        <div class="sketch-panel p-5 sm:p-7 max-w-5xl w-full max-h-[90vh] flex flex-col pop">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
                 <div>
-                    <h2 class="text-2xl font-extrabold text-white">Коллекция Countryballs</h2>
-                    <p class="text-xs text-slate-400 mt-1" id="gallery-subtitle">Открывайте страны и регионы в игре</p>
+                    <h2 class="text-2xl font-extrabold text-main comic-font">Коллекция CountryBalls</h2>
+                    <p class="text-xs font-bold text-sec mt-0.5" id="gallery-subtitle">Открывайте страны и регионы в игре</p>
                 </div>
-                <div class="flex items-center gap-3">
-                    <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
-                        <button onclick="switchGalleryTab('world')" id="gallery-tab-world" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">Мир</button>
-                        <button onclick="switchGalleryTab('russia')" id="gallery-tab-russia" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Россия</button>
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    <button onclick="markAllUnlocksSeen()" id="clear-unseen-btn" disabled class="sketch-badge px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5 transition">
+                        <i class="fas fa-check-double"></i>
+                        <span id="clear-unseen-label">Снять пометки</span>
+                    </button>
+                    <div class="flex p-1 rounded-xl border-[3px] border-[var(--ink)] gap-1" style="background-color: var(--track-bg);">
+                        <button onclick="switchGalleryTab('world')" id="gallery-tab-world" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#ffd43b] text-zinc-900 border-2 border-[var(--ink)] transition cursor-pointer">Мир</button>
+                        <button onclick="switchGalleryTab('russia')" id="gallery-tab-russia" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-sec hover:text-main border-2 border-transparent transition cursor-pointer">Россия</button>
                     </div>
-                    <button onclick="closeGallery()" class="text-slate-400 hover:text-white text-lg font-bold px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl transition">✕</button>
+                    <button onclick="closeGallery()" class="sketch-badge bg-[#ff8787] hover:bg-[#fa5252] text-zinc-900 text-base font-extrabold px-3 py-1 transition cursor-pointer">✕</button>
                 </div>
             </div>
             
-            <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 overflow-y-auto pr-2 flex-grow custom-scroll"></div>
+            <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 overflow-y-auto pt-2 pr-3 pb-2 flex-grow custom-scroll"></div>
         </div>
     </div>
 
     <!-- Модальное окно просмотра увеличенного флага -->
-    <div id="flag-modal" onclick="closeFlagModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4 cursor-pointer">
-        <div class="bg-slate-900 sketch-panel p-6 max-w-3xl w-full flex flex-col items-center pop cursor-default" onclick="event.stopPropagation()">
+    <div id="flag-modal" onclick="closeFlagModal()" class="fixed inset-0 modal-overlay backdrop-blur-xs hidden items-center justify-center z-50 p-4 cursor-pointer">
+        <div class="sketch-panel p-5 sm:p-6 max-w-3xl w-full flex flex-col items-center pop cursor-default" onclick="event.stopPropagation()">
             <div class="flex justify-between items-center w-full mb-4">
-                <h3 id="modal-flag-title" class="text-lg font-extrabold text-white">Оригинальный флаг</h3>
-                <button onclick="closeFlagModal()" class="text-slate-400 hover:text-white text-lg font-bold px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-xl transition">✕</button>
+                <h3 id="modal-flag-title" class="text-lg font-extrabold text-main comic-font">Оригинальный флаг</h3>
+                <button onclick="closeFlagModal()" class="sketch-badge bg-[#ff8787] hover:bg-[#fa5252] text-zinc-900 text-base font-extrabold px-3 py-1 transition cursor-pointer">✕</button>
             </div>
-            <div id="modal-flag-container" class="w-full bg-slate-950 rounded-xl overflow-hidden border-2 border-slate-800 flex items-center justify-center relative shadow-inner" style="max-height: 70vh;">
-                <div id="modal-flag-img" class="w-full h-full bg-cover bg-center bg-no-repeat transition-all duration-200"></div>
+            <div id="modal-flag-container" class="w-full rounded-xl overflow-hidden border-[4px] border-[var(--ink)] flex items-center justify-center relative shadow-[5px_6px_0_var(--ink)]" style="max-height: 70vh; background-color: var(--track-bg);">
+                <div id="modal-flag-img" class="w-full h-full bg-contain bg-center bg-no-repeat transition-all duration-200"></div>
             </div>
-            <p class="text-xs text-slate-400 mt-3 text-center">Нажмите в любое место, чтобы закрыть</p>
+            <p class="text-xs font-bold text-sec mt-3 text-center">Нажмите в любое место, чтобы закрыть</p>
         </div>
     </div>
 
     <!-- Панель Игры -->
-    <header class="w-full max-w-6xl mx-auto p-6 flex justify-between items-center border-b border-slate-700/50">
-        <div class="flex items-center space-x-3">
-            <span class="text-3xl">🌍</span>
-            <h1 class="text-2xl font-black tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-sky-400 to-indigo-400 comic-font">
-                CountryBalls Guesser v0.8.6 (BETA)
-            </h1>
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <button onclick="returnToMainMenu()" class="sketch-badge surface-btn px-3 py-2 font-extrabold text-xs flex items-center gap-2 transition cursor-pointer" title="В главное меню">
+                <i class="fas fa-arrow-left"></i> <span class="hidden sm:inline">Меню</span>
+            </button>
+            <button onclick="openSettings()" class="sketch-badge surface-btn px-2.5 py-2 font-extrabold text-xs flex items-center justify-center transition cursor-pointer" title="Настройки">
+                <i class="fas fa-cog text-indigo-400"></i>
+            </button>
+            <div class="flex items-center gap-2.5 ml-1">
+                <div class="w-9 h-8 rounded-full border-[3px] border-zinc-950 overflow-hidden relative flex-shrink-0 shadow-[2px_2px_0_#07090f] bg-white" style="border-radius: 50% 50% 48% 52% / 54% 52% 48% 46%;">
+                    <div class="absolute inset-x-0 top-0 h-1/2 bg-[#dc143c]"></div>
+                    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-white"></div>
+                    <div class="absolute inset-0 flex items-center justify-center gap-0.5 pt-0.5">
+                        <span class="w-2 h-2.5 bg-white border-[1.5px] border-zinc-950 rounded-full"></span>
+                        <span class="w-2 h-2.5 bg-white border-[1.5px] border-zinc-950 rounded-full"></span>
+                    </div>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide comic-font">
+                    <span class="comic-title-stroke">CountryBalls</span>
+                    <span class="comic-title-blue">Guesser</span>
+                </h1>
+            </div>
         </div>
 
-        <div class="flex items-center gap-5 bg-slate-800/90 px-6 py-3 header-panel shadow-lg">
+        <div class="flex items-center gap-3 sm:gap-5 px-4 sm:px-6 py-2.5 header-panel">
             <div class="text-center">
-                <div class="text-xs text-slate-400 font-semibold uppercase">Счет</div>
-                <div id="score" class="text-2xl font-extrabold text-sky-400">0</div>
+                <div class="text-[10px] sm:text-xs text-mut font-extrabold uppercase">Счет</div>
+                <div id="score" class="text-xl sm:text-2xl font-extrabold text-sky-500 comic-font leading-none mt-0.5">0</div>
             </div>
 
-            <div class="h-8 w-px bg-slate-700"></div>
+            <div class="h-8 w-[3px] comic-divider-v rounded-full"></div>
 
             <div class="text-center">
-                <div class="text-xs text-slate-400 font-semibold uppercase">Комбо</div>
-                <div id="combo" class="text-2xl font-extrabold text-amber-400">0x</div>
+                <div class="text-[10px] sm:text-xs text-mut font-extrabold uppercase">Комбо</div>
+                <div id="combo" class="text-xl sm:text-2xl font-extrabold text-amber-500 comic-font leading-none mt-0.5">0x</div>
             </div>
 
-            <div class="h-8 w-px bg-slate-700"></div>
+            <div class="h-8 w-[3px] comic-divider-v rounded-full"></div>
 
             <div class="text-center">
-                <div class="text-xs text-slate-400 font-semibold uppercase">Рекорд</div>
-                <div id="best-score" class="text-2xl font-extrabold text-emerald-400">0</div>
+                <div class="text-[10px] sm:text-xs text-mut font-extrabold uppercase">Рекорд</div>
+                <div id="best-score" class="text-xl sm:text-2xl font-extrabold text-emerald-500 comic-font leading-none mt-0.5">0</div>
             </div>
 
-            <div class="h-8 w-px bg-slate-700"></div>
+            <div class="h-8 w-[3px] comic-divider-v rounded-full"></div>
 
             <div class="flex flex-col items-end">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Жизни</span>
-                <div id="livesContainer" class="flex gap-1 text-lg text-rose-500">
-                    <i class="fas fa-heart"></i>
-                    <i class="fas fa-heart"></i>
-                    <i class="fas fa-heart"></i>
-                    <i class="fas fa-heart"></i>
-                    <i class="fas fa-heart"></i>
+                <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-mut mb-1">Жизни</span>
+                <div id="livesContainer" class="flex gap-1.5 text-base sm:text-lg">
+                    <i class="fas fa-heart comic-heart-full"></i>
+                    <i class="fas fa-heart comic-heart-full"></i>
+                    <i class="fas fa-heart comic-heart-full"></i>
+                    <i class="fas fa-heart comic-heart-full"></i>
+                    <i class="fas fa-heart comic-heart-full"></i>
                 </div>
             </div>
         </div>
     </header>
 
     <!-- Игровой экран -->
-    <main id="game-screen" class="w-full max-w-6xl mx-auto my-auto p-6 grid grid-cols-12 gap-8 items-center">
-        <div class="col-span-7 flex flex-col justify-center items-center relative">
-            <div id="speech-bubble" class="mb-4 bg-white text-slate-900 text-sm font-bold px-4 py-2 rounded-2xl shadow-xl border-2 border-slate-900 pop comic-font">
+    <main id="game-screen" class="w-full max-w-6xl mx-auto my-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 flex flex-col justify-center items-center relative w-full">
+            <div id="speech-bubble" class="comic-bubble mb-6 text-sm sm:text-base font-bold px-5 py-3 pop comic-font transition-colors duration-200">
                 Kurwa! Кто я? (Нажми на меня для подсказки)
             </div>
 
-            <div id="countryball-container" onclick="openCurrentFlagModal()" class="cb-ball-main flex items-center justify-center pop" title="Нажмите, чтобы посмотреть флаг">
-                <div id="ball-flag" class="ball-flag-bg"></div>
-                <div id="ball-eyes" class="absolute inset-0 flex items-center justify-center gap-2 pointer-events-none z-10 pt-1"></div>
-                <div id="flag-loader" class="text-slate-400 animate-pulse font-semibold text-xs z-30">Загрузка...</div>
+            <div class="cb-stage">
+                <div id="countryball-container" onclick="openCurrentFlagModal()" class="cb-ball-main flex items-center justify-center pop" title="Нажмите, чтобы посмотреть оригинальный флаг">
+                    <div id="ball-flag" class="ball-flag-bg"></div>
+                    <div class="ball-shading"></div>
+                    <div id="ball-eyes" class="absolute inset-0 flex items-center justify-center gap-3 pointer-events-none z-10 pb-3"></div>
+                    <div id="anger-vein-slot"></div>
+                    <div id="flag-loader" class="surface-box sketch-badge px-4 py-1.5 animate-pulse font-extrabold text-xs z-30">Загрузка...</div>
+                </div>
+                <div class="cb-ground-shadow"></div>
             </div>
         </div>
 
-        <div class="col-span-5 flex flex-col justify-center space-y-4">
-            <div class="flex justify-between items-center mb-1">
-                <h2 class="text-slate-400 text-sm font-semibold uppercase tracking-wider">Угадайте вариант:</h2>
-                <span id="current-diff-tag" class="text-xs font-extrabold px-2.5 py-1 bg-slate-800 border border-slate-700 rounded-lg text-sky-400">
+        <div class="lg:col-span-5 flex flex-col justify-center space-y-3.5 sketch-panel p-5 sm:p-6">
+            <div class="flex justify-between items-center gap-2 mb-1">
+                <h2 class="text-main text-sm font-extrabold uppercase tracking-wider comic-font">Кто этот шар?</h2>
+                <span id="current-diff-tag" class="sketch-badge text-xs font-extrabold px-3 py-1 bg-[#ffd43b] text-zinc-900">
                     Весь Мир
                 </span>
             </div>
@@ -576,44 +1163,44 @@
     </main>
 
     <!-- Game Over -->
-    <div id="game-over-screen" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md hidden flex-col items-center justify-center z-50">
-        <div class="bg-slate-900 sketch-panel p-8 text-center max-w-md w-full pop">
-            <div class="text-6xl mb-3">💀</div>
-            <h2 class="text-3xl font-black text-white mb-1 comic-font">Конец игры</h2>
+    <div id="game-over-screen" class="fixed inset-0 modal-overlay backdrop-blur-xs hidden flex-col items-center justify-center z-50 p-4">
+        <div class="sketch-panel p-7 sm:p-8 text-center max-w-md w-full pop">
+            <div class="text-6xl mb-2">💀</div>
+            <h2 class="text-3xl font-extrabold text-main mb-4 comic-font">Конец игры!</h2>
 
-            <div class="bg-slate-800/50 rounded-2xl p-4 mb-6 space-y-3 border border-slate-700/50">
+            <div class="sketch-box card-yellow p-4 mb-6 space-y-2.5 text-left">
                 <div class="flex justify-between items-center text-sm">
-                    <span class="text-slate-400">Режим:</span>
-                    <span id="final-diff" class="font-bold text-slate-200">Мир</span>
+                    <span class="text-sec font-bold">Режим:</span>
+                    <span id="final-diff" class="font-extrabold text-main">Мир</span>
                 </div>
                 <div class="flex justify-between items-center text-sm">
-                    <span class="text-slate-400">Счет:</span>
-                    <span id="final-score" class="font-bold text-xl text-sky-400">0</span>
+                    <span class="text-sec font-bold">Счет:</span>
+                    <span id="final-score" class="font-extrabold text-xl text-sky-500 comic-font">0</span>
                 </div>
                 <div class="flex justify-between items-center text-sm">
-                    <span class="text-slate-400">Угадано уникальных:</span>
-                    <span id="final-correct" class="font-bold text-xl text-indigo-400">0 / 0</span>
+                    <span class="text-sec font-bold">Угадано уникальных:</span>
+                    <span id="final-correct" class="font-extrabold text-xl text-indigo-400 comic-font">0 / 0</span>
                 </div>
                 <div class="flex justify-between items-center text-sm">
-                    <span class="text-slate-400">Макс. комбо:</span>
-                    <span id="final-combo" class="font-bold text-xl text-amber-400">0x</span>
+                    <span class="text-sec font-bold">Макс. комбо:</span>
+                    <span id="final-combo" class="font-extrabold text-xl text-amber-500 comic-font">0x</span>
                 </div>
             </div>
 
             <div class="space-y-3">
-                <button onclick="restartGame()" class="w-full py-3.5 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold rounded-2xl shadow-lg transition duration-200">
-                    Играть снова
+                <button onclick="restartGame()" class="comic-btn sketch-box w-full py-3.5 bg-[#40c057] hover:bg-[#37b24d] text-zinc-900 font-extrabold text-base cursor-pointer">
+                    🔄 Играть снова
                 </button>
-                <button onclick="returnToMainMenu()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-2xl border border-slate-700 transition duration-200 text-sm">
+                <button onclick="returnToMainMenu()" class="comic-btn sketch-box surface-btn w-full py-3 font-extrabold text-sm cursor-pointer">
                     Главное меню
                 </button>
             </div>
         </div>
     </div>
 
-    <footer class="w-full max-w-6xl mx-auto p-4 flex justify-between items-center text-slate-500 text-xs">
-        <span>CountryBalls Guesser</span>
-        <span class="font-mono text-slate-400">v0.8.6 (BETA)</span>
+    <footer class="w-full max-w-6xl mx-auto px-6 py-3 flex justify-between items-center text-mut font-bold text-xs">
+        <span>CountryBalls Guesser • Нажми на шар для подсказки</span>
+        <span class="sketch-badge surface-box px-2.5 py-0.5 text-main">v0.9.3 (COMIC)</span>
     </footer>
 
     <script>
@@ -747,7 +1334,7 @@
             loadedImagesCache = {};
             flagCacheVersion++;
             localStorage.setItem('cb_flag_version', flagCacheVersion);
-            alert('Кэш флагов успешно сброшен! Все флаги будут скачаны заново.');
+            showToast('Кэш флагов обновлён!', 'fa-sync-alt text-amber-500');
             
             if (currentCountry) {
                 const flagUrl = currentCountry.url;
@@ -760,6 +1347,7 @@
                 });
             }
             updateMenuBall();
+            updateClearUnseenButton();
             if (!galleryScreen.classList.contains('hidden')) {
                 renderGalleryGrid();
             }
@@ -786,7 +1374,7 @@
 
         // База стран мира (прямые ссылки на raw.githubusercontent.com)
         const worldCountries = [
-// Тир 1
+            // Тир 1
             { code: 'ar', name: 'Аргентина', tier: 1 },
             { code: 'au', name: 'Австралия', tier: 1 },
             { code: 'br', name: 'Бразилия', tier: 1 },
@@ -803,7 +1391,7 @@
             { code: 'mx', name: 'Мексика', tier: 1 },
             { code: 'ru', name: 'Россия', tier: 1 },
             { code: 'us', name: 'США', tier: 1 },
-// Тир 2
+            // Тир 2
             { code: 'ae', name: 'ОАЭ', tier: 2 },
             { code: 'al', name: 'Албания', tier: 2 },
             { code: 'at', name: 'Австрия', tier: 2 },
@@ -851,7 +1439,7 @@
             { code: 'va', name: 'Ватикан', tier: 2 },
             { code: 'vn', name: 'Вьетнам', tier: 2 },
             { code: 'za', name: 'ЮАР', tier: 2 },
-// Тир 3
+            // Тир 3
             { code: 'ad', name: 'Андорра', tier: 3 },
             { code: 'af', name: 'Афганистан', tier: 3 },
             { code: 'ag', name: 'Антигуа и Барбуда', tier: 3 },
@@ -1107,8 +1695,10 @@
         let unseenUnlocks = JSON.parse(localStorage.getItem('cb_unseen_unlocks') || '{}');
         let bestScores = JSON.parse(localStorage.getItem('cb_unified_bests') || '{"easy":0,"medium":0,"hard":0,"russia":0}');
         let showSquareFlags = JSON.parse(localStorage.getItem('cb_show_square_flags') || 'false');
+        let darkMode = JSON.parse(localStorage.getItem('cb_dark_mode') || 'false');
         
         let currentCountry = null;
+        let currentMenuCountry = null;
         let isAnswered = false;
         let menuBallInterval = null;
         let insultInterval = null;
@@ -1135,6 +1725,9 @@
         const leaderboardScreen = document.getElementById('leaderboard-screen');
         const rulesScreen = document.getElementById('rules-screen');
         const settingsScreen = document.getElementById('settings-screen');
+        const resetProgressModal = document.getElementById('reset-progress-modal');
+        const comicToast = document.getElementById('comic-toast');
+        let toastTimer = null;
         const flagModal = document.getElementById('flag-modal');
         const modalFlagImg = document.getElementById('modal-flag-img');
         const modalFlagTitle = document.getElementById('modal-flag-title');
@@ -1142,40 +1735,92 @@
         const currentDiffTag = document.getElementById('current-diff-tag');
         const speechBubble = document.getElementById('speech-bubble');
         const ballEyesContainer = document.getElementById('ball-eyes');
+        const angerVeinSlot = document.getElementById('anger-vein-slot');
         const cbContainer = document.getElementById('countryball-container');
         const dynamicInsultEl = document.getElementById('dynamic-insult-phrase');
         const squareFlagsToggle = document.getElementById('square-flags-toggle');
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
 
+        // Аутентичные каноничные глаза CountryBalls (ручной контур, без зрачков)
         const svgEyesNormal = `
-            <svg width="105" height="105" viewBox="0 0 60 60" style="transform: rotate(-4deg); overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));">
-                <path d="M 29.9 8.0 L 29.9 7.9 L 30.0 7.9 L 30.1 7.9 L 30.8 7.9 L 31.9 7.9 L 33.5 8.3 L 35.2 8.9 L 36.7 9.6 L 38.3 10.5 L 40.0 11.5 L 41.3 12.2 L 42.3 13.0 L 43.4 13.6 L 44.3 14.5 L 45.1 15.2 L 45.9 16.2 L 46.7 17.3 L 47.1 18.0 L 47.7 19.0 L 48.2 20.2 L 48.7 21.4 L 49.2 22.8 L 49.9 24.4 L 50.4 25.7 L 50.7 27.3 L 51.0 28.8 L 51.1 30.2 L 51.2 31.9 L 51.2 33.5 L 51.2 34.9 L 51.2 36.5 L 51.0 38.0 L 50.6 39.5 L 50.3 41.2 L 49.8 42.9 L 49.1 44.6 L 48.5 46.3 L 47.6 47.7 L 46.9 48.8 L 46.1 49.7 L 45.2 50.6 L 44.4 51.3 L 43.4 52.0 L 42.4 52.8 L 41.5 53.3 L 40.3 53.7 L 39.2 54.0 L 38.2 54.3 L 36.8 54.6 L 35.4 54.8 L 33.8 55.1 L 32.0 55.3 L 30.2 55.5 L 28.6 55.5 L 27.0 55.6 L 25.6 55.6 L 24.2 55.6 L 22.7 55.5 L 21.5 55.3 L 20.3 54.9 L 19.0 54.6 L 17.9 53.9 L 16.8 53.3 L 15.6 52.4 L 14.6 51.6 L 13.8 50.6 L 12.9 49.4 L 12.4 47.9 L 11.6 46.3 L 10.7 44.4 L 10.0 42.9 L 9.4 41.4 L 9.0 39.8 L 8.6 38.1 L 8.3 36.3 L 8.3 34.4 L 8.3 32.9 L 8.5 31.6 L 8.9 29.9 L 9.2 28.1 L 9.8 26.3 L 10.3 24.8 L 11.0 23.2 L 11.9 21.5 L 13.1 19.7 L 14.2 18.0 L 15.2 16.8 L 16.0 15.5 L 17.0 14.6 L 17.7 13.6 L 18.7 12.6 L 19.5 11.6 L 20.3 10.7 L 21.0 10.2 L 21.5 10.0 L 22.1 9.6 L 22.7 9.3 L 23.3 9.0 L 23.7 8.9 L 24.0 8.9 L 24.5 8.9 L 25.4 8.9 L 26.5 8.9 L 27.5 9.0 L 28.1 9.0 Z" fill="#ffffff" stroke="#0f172a" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"></path>
-            </svg>
-            <svg width="105" height="105" viewBox="0 0 60 60" style="transform: scaleX(-1) rotate(-4deg); overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));">
-                <path d="M 29.9 8.0 L 29.9 7.9 L 30.0 7.9 L 30.1 7.9 L 30.8 7.9 L 31.9 7.9 L 33.5 8.3 L 35.2 8.9 L 36.7 9.6 L 38.3 10.5 L 40.0 11.5 L 41.3 12.2 L 42.3 13.0 L 43.4 13.6 L 44.3 14.5 L 45.1 15.2 L 45.9 16.2 L 46.7 17.3 L 47.1 18.0 L 47.7 19.0 L 48.2 20.2 L 48.7 21.4 L 49.2 22.8 L 49.9 24.4 L 50.4 25.7 L 50.7 27.3 L 51.0 28.8 L 51.1 30.2 L 51.2 31.9 L 51.2 33.5 L 51.2 34.9 L 51.2 36.5 L 51.0 38.0 L 50.6 39.5 L 50.3 41.2 L 49.8 42.9 L 49.1 44.6 L 48.5 46.3 L 47.6 47.7 L 46.9 48.8 L 46.1 49.7 L 45.2 50.6 L 44.4 51.3 L 43.4 52.0 L 42.4 52.8 L 41.5 53.3 L 40.3 53.7 L 39.2 54.0 L 38.2 54.3 L 36.8 54.6 L 35.4 54.8 L 33.8 55.1 L 32.0 55.3 L 30.2 55.5 L 28.6 55.5 L 27.0 55.6 L 25.6 55.6 L 24.2 55.6 L 22.7 55.5 L 21.5 55.3 L 20.3 54.9 L 19.0 54.6 L 17.9 53.9 L 16.8 53.3 L 15.6 52.4 L 14.6 51.6 L 13.8 50.6 L 12.9 49.4 L 12.4 47.9 L 11.6 46.3 L 10.7 44.4 L 10.0 42.9 L 10.0 42.9 L 9.4 41.4 L 9.0 39.8 L 8.6 38.1 L 8.3 36.3 L 8.3 34.4 L 8.3 32.9 L 8.5 31.6 L 8.9 29.9 L 9.2 28.1 L 9.8 26.3 L 10.3 24.8 L 11.0 23.2 L 11.9 21.5 L 13.1 19.7 L 14.2 18.0 L 15.2 16.8 L 16.0 15.5 L 17.0 14.6 L 17.7 13.6 L 18.7 12.6 L 19.5 11.6 L 20.3 10.7 L 21.0 10.2 Z" fill="#ffffff" stroke="#0f172a" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"></path>
-            </svg>`;
+            <div class="cb-eyes-blink flex items-center justify-center gap-5">
+                <svg width="86" height="96" viewBox="0 0 80 90" style="transform: rotate(-5deg); overflow: visible; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.22));">
+                    <path d="M 42 8 C 63 9, 73 28, 72 50 C 71 72, 57 83, 39 83 C 19 82, 8 67, 9 45 C 10 22, 22 7, 42 8 Z" fill="#ffffff" stroke="#18181b" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"></path>
+                </svg>
+                <svg width="82" height="92" viewBox="0 0 80 90" style="transform: rotate(6deg) translateY(2px); overflow: visible; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.22));">
+                    <path d="M 38 9 C 58 8, 71 24, 71 46 C 72 69, 59 83, 40 83 C 21 83, 9 69, 9 47 C 9 25, 19 10, 38 9 Z" fill="#ffffff" stroke="#18181b" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"></path>
+                </svg>
+            </div>`;
 
         const svgEyesAngry = `
-            <svg width="105" height="105" viewBox="0 0 60 60" style="transform: rotate(-17deg); overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));">
-                <path d="M 50.6 39.5 L 50.3 41.2 L 49.8 42.9 L 49.1 44.6 L 48.5 46.3 L 47.6 47.7 L 46.9 48.8 L 46.1 49.7 L 45.2 50.6 L 44.4 51.3 L 43.4 52.0 L 42.4 52.8 L 41.5 53.3 L 40.3 53.7 L 39.2 54.0 L 38.2 54.3 L 36.8 54.6 L 35.4 54.8 L 33.8 55.1 L 32.0 55.3 L 30.2 55.5 L 28.6 55.5 L 27.0 55.6 L 25.6 55.6 L 24.2 55.6 L 22.7 55.5 L 21.5 55.3 L 20.3 54.9 L 19.0 54.6 L 17.9 53.9 L 16.8 53.3 L 15.6 52.4 L 14.6 51.6 L 13.8 50.6 L 12.9 49.4 L 12.4 47.9 L 11.6 46.3 L 10.7 44.4 L 10.0 42.9 L 9.4 41.4 L 9.0 39.8 L 8.6 38.1 L 8.3 36.3 L 8.3 34.4 L 8.3 32.9 L 8.5 31.6 L 8.9 29.9 L 9.2 28.1 L 9.8 26.3 L 10.3 24.8 L 11.0 23.2 L 11.9 21.5 L 13.1 19.7 L 14.2 18.0 L 15.2 16.8 L 16.0 15.5 L 17.0 14.6 L 17.7 13.6 L 18.7 12.6 L 19.5 11.6 L 20.3 10.7 L 21.0 10.2 Z" fill="#ffffff" stroke="#0f172a" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"></path>
-            </svg>
-            <svg width="105" height="105" viewBox="0 0 60 60" style="transform: scaleX(-1) rotate(-17deg); overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));">
-                <path d="M 50.6 39.5 L 50.3 41.2 L 49.8 42.9 L 49.1 44.6 L 48.5 46.3 L 47.6 47.7 L 46.9 48.8 L 46.1 49.7 L 45.2 50.6 L 44.4 51.3 L 43.4 52.0 L 42.4 52.8 L 41.5 53.3 L 40.3 53.7 L 39.2 54.0 L 38.2 54.3 L 36.8 54.6 L 35.4 54.8 L 33.8 55.1 L 32.0 55.3 L 30.2 55.5 L 28.6 55.5 L 27.0 55.6 L 25.6 55.6 L 24.2 55.6 L 22.7 55.5 L 21.5 55.3 L 20.3 54.9 L 19.0 54.6 L 17.9 53.9 L 16.8 53.3 L 15.6 52.4 L 14.6 51.6 L 13.8 50.6 L 12.9 49.4 L 12.4 47.9 L 11.6 46.3 L 10.7 44.4 L 10.0 42.9 L 9.4 41.4 L 9.0 39.8 L 8.6 38.1 L 8.3 36.3 L 8.3 34.4 L 8.3 32.9 L 8.5 31.6 L 8.9 29.9 L 9.2 28.1 L 9.8 26.3 L 10.3 24.8 L 11.0 23.2 L 11.9 21.5 L 13.1 19.7 L 14.2 18.0 L 15.2 16.8 L 16.0 15.5 L 17.0 14.6 L 17.7 13.6 L 18.7 12.6 L 19.5 11.6 L 20.3 10.7 L 21.0 10.2 Z" fill="#ffffff" stroke="#0f172a" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"></path>
-            </svg>`;
+            <div class="flex items-center justify-center gap-5">
+                <svg width="86" height="86" viewBox="0 0 80 80" style="transform: rotate(3deg); overflow: visible; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.22));">
+                    <path d="M 10 18 L 71 36 C 72 58, 57 73, 38 72 C 18 71, 7 56, 8 36 C 8 29, 9 23, 10 18 Z" fill="#ffffff" stroke="#18181b" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"></path>
+                </svg>
+                <svg width="86" height="86" viewBox="0 0 80 80" style="transform: scaleX(-1) rotate(3deg); overflow: visible; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.22));">
+                    <path d="M 10 18 L 71 36 C 72 58, 57 73, 38 72 C 18 71, 7 56, 8 36 C 8 29, 9 23, 10 18 Z" fill="#ffffff" stroke="#18181b" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"></path>
+                </svg>
+            </div>`;
 
         const svgEyesWin = `
-            <svg width="105" height="105" viewBox="0 0 60 60" style="transform: rotate(-4deg); overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));">
-                <path d="M 12.4 51.5 L 12.5 51.5 L 12.6 51.5 L 12.8 51.2 L 13.5 50.5 L 14.4 49.9 L 15.2 49.3 L 16.1 48.5 L 16.8 47.9 L 17.5 47.1 L 18.3 46.4 L 19.3 45.5 L 20.4 44.8 L 21.5 44.1 L 22.6 43.5 L 23.7 43.2 L 24.8 42.7 L 25.8 42.4 L 27.1 42.2 L 28.4 42.0 L 29.6 42.0 L 30.7 42.0 L 31.7 42.1 L 32.8 42.2 L 33.9 42.4 L 35.2 42.7 L 36.5 43.1 L 37.6 43.4 L 38.5 43.8 L 39.2 44.1 L 39.8 44.5 L 40.2 45.0 L 40.9 45.4 L 41.5 46.2 L 42.1 46.9 L 42.8 47.7 L 43.3 48.3 L 43.5 48.6 L 43.8 48.9 L 44.1 49.4 L 44.4 50.0 L 44.6 50.6 L 44.9 51.2 L 45.1 51.6 L 45.2 51.9 L 45.4 52.1 L 45.5 52.3 L 45.5 52.7 L 45.5 53.1 L 45.5 53.6 L 45.5 54.0 L 45.5 54.4 L 45.5 54.6 L 45.5 54.7 L 45.5 54.6 L 45.5 54.3 L 45.6 53.8 L 46.0 53.1 L 46.4 52.1 L 47.0 51.2 L 47.6 49.9 L 48.1 48.9 L 48.5 48.3 L 49.0 47.2 L 49.5 46.3 L 49.8 45.1 L 50.0 43.9 L 50.5 42.8 L 50.8 41.8 L 51.2 40.4 L 51.4 39.0 L 51.6 37.4 L 52.1 35.6 L 52.2 34.0 L 52.2 32.8 L 52.2 31.2 L 52.2 29.5 L 52.1 27.9 L 51.5 26.0 L 50.9 24.0 L 50.5 22.6 L 49.9 21.3 L 49.2 19.8 L 48.7 18.6 L 47.8 17.3 L 46.8 16.3 L 45.8 15.2 L 44.8 14.1 L 43.7 13.1 L 42.5 12.1 L 41.2 11.3 L 40.0 10.6 L 39.0 10.0 L 37.7 9.4 L 36.7 8.9 L 35.8 8.5 L 34.8 8.4 L 33.9 8.3 L 32.9 8.2 L 31.6 8.2 L 30.6 8.2 L 29.6 8.3 L 28.7 8.5 L 27.7 8.8 L 26.6 9.1 L 25.2 9.7 L 24.0 10.0 L 22.7 10.5 L 21.6 10.9 L 20.9 11.2 L 20.0 11.6 L 19.2 11.8 L 18.8 12.1 L 18.1 12.6 L 17.5 12.9 L 17.0 13.4 L 16.4 13.8 L 15.8 14.5 L 15.4 15.1 L 14.8 15.9 L 14.1 16.5 L 13.7 17.2 L 13.1 18.0 L 12.7 18.8 L 12.3 19.6 L 12.0 20.5 L 11.4 21.6 L 11.0 22.7 L 10.6 23.9 L 10.2 25.5 L 10.1 27.6 L 9.8 29.8 L 9.7 31.9 L 9.6 34.1 L 9.6 36.1 L 9.6 38.1 L 9.7 40.1 L 10.1 42.2 L 10.6 44.0 L 11.0 45.2 L 11.2 46.0 L 11.3 46.4 L 11.6 47.0 L 12.2 48.3 L 12.9 49.5 L 13.5 50.3 L 13.8 50.6 Z" fill="#ffffff" stroke="#0f172a" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"></path>
-            </svg>
-            <svg width="105" height="105" viewBox="0 0 60 60" style="transform: scaleX(-1) rotate(-4deg); overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));">
-                <path d="M 12.4 51.5 L 12.5 51.5 L 12.6 51.5 L 12.8 51.2 L 13.5 50.5 L 14.4 49.9 L 15.2 49.3 L 16.1 48.5 L 16.8 47.9 L 17.5 47.1 L 18.3 46.4 L 19.3 45.5 L 20.4 44.8 L 21.5 44.1 L 22.6 43.5 L 23.7 43.2 L 24.8 42.7 L 25.8 42.4 L 27.1 42.2 L 28.4 42.0 L 29.6 42.0 L 30.7 42.0 L 31.7 42.1 L 32.8 42.2 L 33.9 42.4 L 35.2 42.7 L 36.5 43.1 L 37.6 43.4 L 38.5 43.8 L 39.2 44.1 L 39.8 44.5 L 40.2 45.0 L 40.9 45.4 L 41.5 46.2 L 42.1 46.9 L 42.8 47.7 L 43.3 48.3 L 43.5 48.6 L 43.8 48.9 L 44.1 49.4 L 44.4 50.0 L 44.6 50.6 L 44.9 51.2 L 45.1 51.6 L 45.2 51.9 L 45.4 52.1 L 45.5 52.3 L 45.5 52.7 L 45.5 53.1 L 45.5 53.6 L 45.5 54.0 L 45.5 54.4 L 45.5 54.6 L 45.5 54.7 L 45.5 54.6 L 45.5 54.3 L 45.6 53.8 L 46.0 53.1 L 46.4 52.1 L 47.0 51.2 L 47.6 49.9 L 48.1 48.9 L 48.5 48.3 L 49.0 47.2 L 49.5 46.3 L 49.8 45.1 L 50.0 43.9 L 50.5 42.8 L 50.8 41.8 L 51.2 40.4 L 51.4 39.0 L 51.6 37.4 L 52.1 35.6 L 52.2 34.0 L 52.2 32.8 L 52.2 31.2 L 52.2 29.5 L 52.1 27.9 L 51.5 26.0 L 50.9 24.0 L 50.5 22.6 L 49.9 21.3 L 49.2 19.8 L 48.7 18.6 L 47.8 17.3 L 46.8 16.3 L 45.8 15.2 L 44.8 14.1 L 43.7 13.1 L 42.5 12.1 L 41.2 11.3 L 40.0 10.6 L 39.0 10.0 L 37.7 9.4 L 36.7 8.9 L 35.8 8.5 L 34.8 8.4 L 33.9 8.3 L 32.9 8.2 L 31.6 8.2 L 30.6 8.2 L 29.6 8.3 L 28.7 8.5 L 27.7 8.8 L 26.6 9.1 L 25.2 9.7 L 24.0 10.0 L 22.7 10.5 L 21.6 10.9 L 20.9 11.2 L 20.0 11.6 L 19.2 11.8 L 18.8 12.1 L 18.1 12.6 L 17.5 12.9 L 17.0 13.4 L 16.4 13.8 L 15.8 14.5 L 15.4 15.1 L 14.8 15.9 L 14.1 16.5 L 13.7 17.2 L 13.1 18.0 L 12.7 18.8 L 12.3 19.6 L 12.0 20.5 L 11.4 21.6 L 11.0 22.7 L 10.6 23.9 L 10.2 25.5 L 10.1 27.6 L 9.8 29.8 L 9.7 31.9 L 9.6 34.1 L 9.6 36.1 L 9.6 38.1 L 9.7 40.1 L 10.1 42.2 L 10.6 44.0 L 11.0 45.2 L 11.2 46.0 L 11.3 46.4 L 11.6 47.0 L 12.2 48.3 L 12.9 49.5 L 13.5 50.3 L 13.8 50.6 Z" fill="#ffffff" stroke="#0f172a" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"></path>
-            </svg>`;
+            <div class="flex items-center justify-center gap-5">
+                <svg width="86" height="86" viewBox="0 0 80 80" style="transform: rotate(-4deg); overflow: visible; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.22));">
+                    <path d="M 10 62 C 12 24, 24 12, 41 12 C 58 12, 70 26, 71 62 C 59 47, 50 43, 40 43 C 30 43, 21 47, 10 62 Z" fill="#ffffff" stroke="#18181b" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"></path>
+                </svg>
+                <svg width="86" height="86" viewBox="0 0 80 80" style="transform: rotate(4deg); overflow: visible; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.22));">
+                    <path d="M 10 62 C 12 24, 24 12, 41 12 C 58 12, 70 26, 71 62 C 59 47, 50 43, 40 43 C 30 43, 21 47, 10 62 Z" fill="#ffffff" stroke="#18181b" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"></path>
+                </svg>
+            </div>`;
+
+        const svgAngerVein = `
+            <div class="anger-vein">
+                <svg width="50" height="50" viewBox="0 0 60 60" style="filter: drop-shadow(2px 2px 0 #18181b);">
+                    <path d="M 12 25 Q 24 24 25 12 M 35 12 Q 36 24 48 25 M 48 35 Q 36 36 35 48 M 25 48 Q 24 36 12 35"
+                          fill="none" stroke="#18181b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 12 25 Q 24 24 25 12 M 35 12 Q 36 24 48 25 M 48 35 Q 36 36 35 48 M 25 48 Q 24 36 12 35"
+                          fill="none" stroke="#ff3b30" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>`;
 
         function updateContainerAspectRatio(container, img) {
             if (showSquareFlags) {
-                const ratio = img.naturalWidth / img.naturalHeight;
-                container.style.aspectRatio = ratio ? `${ratio}` : '3 / 2';
+                const ratio = (img && img.naturalWidth && img.naturalHeight)
+                    ? (img.naturalWidth / img.naturalHeight)
+                    : 1.5;
+                container.style.aspectRatio = `${ratio}`;
+                const isMenu = container.id === 'menu-countryball-container';
+                const maxW = isMenu ? 390 : 460;
+                const maxH = isMenu ? 280 : 320;
+                const computedW = Math.min(maxW, Math.round(maxH * ratio));
+                container.style.maxWidth = `${computedW}px`;
             } else {
-                container.style.aspectRatio = '1 / 1';
+                container.style.aspectRatio = '';
+                container.style.maxWidth = '';
+            }
+        }
+
+        function toggleDarkMode(enabled) {
+            darkMode = enabled;
+            localStorage.setItem('cb_dark_mode', JSON.stringify(darkMode));
+            document.body.classList.toggle('dark-mode', darkMode);
+        }
+
+        function refreshMenuBallLayout() {
+            const menuContainer = document.getElementById('menu-countryball-container');
+            const menuFlag = document.getElementById('menu-ball-flag');
+            if (!menuContainer || !menuFlag) return;
+
+            if (currentMenuCountry) {
+                if (currentMenuCountry.code === 'pl' && !showSquareFlags) {
+                    menuFlag.style.transform = 'rotate(180deg)';
+                } else {
+                    menuFlag.style.transform = 'rotate(0deg)';
+                }
+                getCachedImage(currentMenuCountry.url, (img) => {
+                    updateContainerAspectRatio(menuContainer, img);
+                });
+            } else {
+                updateContainerAspectRatio(menuContainer, null);
             }
         }
 
@@ -1183,11 +1828,7 @@
             showSquareFlags = enabled;
             localStorage.setItem('cb_show_square_flags', JSON.stringify(showSquareFlags));
             
-            if (showSquareFlags) {
-                document.body.classList.add('square-flags-mode');
-            } else {
-                document.body.classList.remove('square-flags-mode');
-            }
+            document.body.classList.toggle('square-flags-mode', showSquareFlags);
 
             if (currentCountry) {
                 if (currentCountry.code === 'pl' && !showSquareFlags && currentGameMode === 'world') {
@@ -1195,25 +1836,38 @@
                 } else {
                     ballFlag.style.transform = 'rotate(0deg)';
                 }
-                const flagUrl = currentCountry.url;
-                getCachedImage(flagUrl, (currentImg) => {
+                getCachedImage(currentCountry.url, (currentImg) => {
                     updateContainerAspectRatio(cbContainer, currentImg);
                 });
             } else {
-                cbContainer.style.aspectRatio = showSquareFlags ? '' : '1 / 1';
+                updateContainerAspectRatio(cbContainer, null);
+            }
+
+            refreshMenuBallLayout();
+
+            if (!galleryScreen.classList.contains('hidden')) {
+                renderGalleryGrid();
             }
         }
 
         function setNormalEyes() {
             ballEyesContainer.innerHTML = svgEyesNormal;
+            angerVeinSlot.innerHTML = '';
+            speechBubble.classList.remove('bubble-win', 'bubble-wrong');
         }
 
         function setAngrySvgEyes() {
             ballEyesContainer.innerHTML = svgEyesAngry;
+            angerVeinSlot.innerHTML = svgAngerVein;
+            speechBubble.classList.remove('bubble-win');
+            speechBubble.classList.add('bubble-wrong');
         }
 
         function setWinSvgEyes() {
             ballEyesContainer.innerHTML = svgEyesWin;
+            angerVeinSlot.innerHTML = '';
+            speechBubble.classList.remove('bubble-wrong');
+            speechBubble.classList.add('bubble-win');
         }
 
         function updateDynamicInsult() {
@@ -1233,27 +1887,19 @@
             const menuBubble = document.getElementById('menu-speech-bubble');
             const menuContainer = document.getElementById('menu-countryball-container');
 
-            const randomCountry = worldCountries[Math.floor(Math.random() * worldCountries.length)];
+            currentMenuCountry = worldCountries[Math.floor(Math.random() * worldCountries.length)];
             
             menuContainer.classList.remove('pop');
             void menuContainer.offsetWidth;
             menuContainer.classList.add('pop');
 
-            const flagUrl = randomCountry.url;
+            const flagUrl = currentMenuCountry.url;
             menuFlag.style.backgroundImage = `url('${flagUrl}')`;
             
-            getCachedImage(flagUrl, (menuImg) => {
-                updateContainerAspectRatio(menuContainer, menuImg);
-            });
-
-            if (randomCountry.code === 'pl' && !showSquareFlags) {
-                menuFlag.style.transform = 'rotate(180deg)';
-            } else {
-                menuFlag.style.transform = 'rotate(0deg)';
-            }
+            refreshMenuBallLayout();
 
             menuEyes.innerHTML = svgEyesNormal;
-            menuName.textContent = randomCountry.name;
+            menuName.textContent = currentMenuCountry.name;
             menuBubble.textContent = text.menu[Math.floor(Math.random() * text.menu.length)];
         }
 
@@ -1273,8 +1919,12 @@
         }
 
         function init() {
+            darkModeToggle.checked = darkMode;
+            toggleDarkMode(darkMode);
+
             squareFlagsToggle.checked = showSquareFlags;
             toggleSquareFlags(showSquareFlags);
+
             preloadResources();
             startMenuBallAnimation();
         }
@@ -1286,24 +1936,29 @@
             const diffSection = document.getElementById('difficulty-section');
 
             if (mode === 'world') {
-                btnWorld.className = 'diff-btn py-2.5 px-2 bg-sky-600 text-xs font-bold text-white transition text-center';
-                btnRussia.className = 'diff-btn py-2.5 px-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition text-center';
+                btnWorld.className = 'diff-btn py-2.5 px-2 bg-[#ffd43b] text-sm font-extrabold text-zinc-900 text-center cursor-pointer';
+                btnRussia.className = 'diff-btn py-2.5 px-2 inactive-btn text-sm font-extrabold text-center cursor-pointer';
                 diffSection.style.display = 'block';
             } else {
-                btnRussia.className = 'diff-btn py-2.5 px-2 bg-emerald-600 text-xs font-bold text-white transition text-center';
-                btnWorld.className = 'diff-btn py-2.5 px-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition text-center';
+                btnRussia.className = 'diff-btn py-2.5 px-2 bg-[#51cf66] text-sm font-extrabold text-zinc-900 text-center cursor-pointer';
+                btnWorld.className = 'diff-btn py-2.5 px-2 inactive-btn text-sm font-extrabold text-center cursor-pointer';
                 diffSection.style.display = 'none';
             }
         }
 
         function setDifficulty(diff) {
             selectedDifficulty = diff;
+            const activeColors = {
+                easy: 'bg-[#51cf66] text-zinc-900',
+                medium: 'bg-[#4dabf7] text-zinc-900',
+                hard: 'bg-[#ff8787] text-zinc-900'
+            };
             ['easy', 'medium', 'hard'].forEach(d => {
                 const btn = document.getElementById(`diff-${d}`);
                 if (d === diff) {
-                    btn.className = 'diff-btn py-2.5 px-1.5 bg-sky-600 text-xs font-bold text-white transition text-center';
+                    btn.className = `diff-btn py-2 px-1.5 ${activeColors[d]} text-xs font-extrabold text-center cursor-pointer`;
                 } else {
-                    btn.className = 'diff-btn py-2.5 px-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition text-center';
+                    btn.className = 'diff-btn py-2 px-1.5 inactive-btn text-xs font-extrabold text-center cursor-pointer';
                 }
             });
         }
@@ -1333,9 +1988,9 @@
                         }
                         
                         startBtn.disabled = false;
-                        startBtn.classList.remove('bg-slate-800', 'text-slate-500', 'cursor-not-allowed', 'border-slate-700');
-                        startBtn.classList.add('bg-gradient-to-r', 'from-sky-500', 'to-indigo-600', 'hover:from-sky-400', 'hover:to-indigo-500', 'text-white', 'shadow-lg', 'hover:shadow-sky-500/25', 'border-transparent');
-                        startBtn.innerHTML = `<i class="fas fa-play text-sm"></i> <span>Начать игру</span>`;
+                        startBtn.classList.remove('inactive-btn', 'cursor-not-allowed', 'opacity-70');
+                        startBtn.classList.add('bg-[#40c057]', 'hover:bg-[#37b24d]', 'text-zinc-900', 'cursor-pointer');
+                        startBtn.innerHTML = `<i class="fas fa-play text-sm"></i> <span>Начать игру!</span>`;
                     }
                 });
             });
@@ -1366,6 +2021,65 @@
             settingsScreen.classList.remove('flex');
         }
 
+        function showToast(message, iconClass = 'fa-check-circle text-emerald-500') {
+            if (!comicToast) return;
+            comicToast.innerHTML = `<i class="fas ${iconClass} text-base"></i><span>${message}</span>`;
+            comicToast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                comicToast.classList.remove('show');
+            }, 2600);
+        }
+
+        function openResetProgressModal() {
+            resetProgressModal.classList.remove('hidden');
+            resetProgressModal.classList.add('flex');
+        }
+
+        function closeResetProgressModal() {
+            resetProgressModal.classList.add('hidden');
+            resetProgressModal.classList.remove('flex');
+        }
+
+        function confirmResetProgress() {
+            localStorage.removeItem('cb_unified_stats');
+            localStorage.removeItem('cb_russia_stats');
+            localStorage.removeItem('cb_unseen_unlocks');
+            localStorage.removeItem('cb_unified_bests');
+
+            flagStats = {};
+            russiaStats = {};
+            unseenUnlocks = {};
+            bestScores = { easy: 0, medium: 0, hard: 0, russia: 0 };
+
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+            lives = 5;
+            sessionUniqueGuessed.clear();
+            countryUsage = {};
+
+            document.getElementById('best-world-easy').textContent = 0;
+            document.getElementById('best-world-medium').textContent = 0;
+            document.getElementById('best-world-hard').textContent = 0;
+            document.getElementById('best-russia').textContent = 0;
+
+            updateStats();
+
+            if (!galleryScreen.classList.contains('hidden')) {
+                renderGalleryGrid();
+            }
+
+            closeResetProgressModal();
+            closeSettings();
+
+            if (startScreen.classList.contains('hidden')) {
+                restartGame();
+            }
+
+            showToast('Весь прогресс сброшен!', 'fa-eraser text-rose-500');
+        }
+
         function openLeaderboard() {
             document.getElementById('best-world-easy').textContent = bestScores.easy || 0;
             document.getElementById('best-world-medium').textContent = bestScores.medium || 0;
@@ -1385,20 +2099,63 @@
             const btnWorld = document.getElementById('gallery-tab-world');
             const btnRussia = document.getElementById('gallery-tab-russia');
             if (tab === 'world') {
-                btnWorld.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition';
-                btnRussia.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                btnWorld.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#ffd43b] text-zinc-900 border-2 border-[var(--ink)] transition cursor-pointer';
+                btnRussia.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-sec hover:text-main border-2 border-transparent transition cursor-pointer';
             } else {
-                btnRussia.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition';
-                btnWorld.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                btnRussia.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#51cf66] text-zinc-900 border-2 border-[var(--ink)] transition cursor-pointer';
+                btnWorld.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-sec hover:text-main border-2 border-transparent transition cursor-pointer';
             }
             renderGalleryGrid();
+        }
+
+        function getTotalUnseenCount() {
+            let total = 0;
+            worldCountries.forEach(item => {
+                const key = item.code;
+                if ((flagStats[key] || 0) > 0 && unseenUnlocks[key] === true) total++;
+            });
+            russiaRegions.forEach(item => {
+                const key = item.code || item.id;
+                if ((russiaStats[key] || 0) > 0 && unseenUnlocks[key] === true) total++;
+            });
+            return total;
+        }
+
+        function updateClearUnseenButton() {
+            const btn = document.getElementById('clear-unseen-btn');
+            const label = document.getElementById('clear-unseen-label');
+            if (!btn || !label) return;
+
+            const count = getTotalUnseenCount();
+            if (count > 0) {
+                btn.disabled = false;
+                btn.className = 'sketch-badge comic-btn px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5 transition bg-[#ffd43b] hover:bg-[#fcc419] text-zinc-900 cursor-pointer';
+                label.textContent = `Снять пометки (${count})`;
+            } else {
+                btn.disabled = true;
+                btn.className = 'sketch-badge px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5 transition inactive-btn opacity-55 cursor-not-allowed';
+                label.textContent = 'Нет новых';
+            }
+        }
+
+        function markAllUnlocksSeen() {
+            const count = getTotalUnseenCount();
+            if (count === 0) return;
+
+            unseenUnlocks = {};
+            localStorage.setItem('cb_unseen_unlocks', JSON.stringify(unseenUnlocks));
+            renderGalleryGrid();
+            showToast('Пометки с новых стран сняты!', 'fa-check-double text-emerald-500');
         }
 
         function markUnlockSeen(key, cardElement) {
             delete unseenUnlocks[key];
             localStorage.setItem('cb_unseen_unlocks', JSON.stringify(unseenUnlocks));
-            cardElement.classList.remove('new-unlocked-glow');
+            cardElement.classList.remove('new-unlocked-glow', 'cursor-pointer');
+            const badge = cardElement.querySelector('.unseen-badge');
+            if (badge) badge.remove();
             cardElement.onclick = null;
+            updateClearUnseenButton();
         }
 
         function openGallery() {
@@ -1424,7 +2181,7 @@
                 const card = document.createElement('div');
                 const isUnseen = isUnlocked && (unseenUnlocks[key] === true);
                 
-                card.className = `sketch-box p-4 flex flex-col items-center justify-between aspect-square text-center ${isUnlocked ? 'bg-emerald-950/40' : 'bg-slate-900/60 opacity-75'} ${isUnseen ? 'new-unlocked-glow cursor-pointer' : 'bg-slate-800/90'}`;
+                card.className = `sketch-box relative p-3.5 flex flex-col items-center justify-between aspect-square text-center ${isUnlocked ? 'gallery-card-unlocked' : 'gallery-card-locked'} ${isUnseen ? 'new-unlocked-glow cursor-pointer' : ''}`;
                 
                 if (isUnseen) {
                     card.onclick = () => markUnlockSeen(key, card);
@@ -1434,27 +2191,32 @@
 
                 if (isUnlocked) {
                     const rotation = (item.code === 'pl' && !showSquareFlags && activeGalleryTab === 'world') ? 'transform: rotate(180deg);' : '';
+                    const newBadgeHtml = isUnseen
+                        ? `<span class="unseen-badge absolute -top-2 -right-2 bg-[#ffd43b] text-zinc-900 border-2 border-[var(--ink)] rounded-lg px-1.5 py-0.5 text-[10px] font-extrabold shadow-[2px_2px_0_var(--ink)] z-20">NEW</span>`
+                        : '';
                     card.innerHTML = `
+                        ${newBadgeHtml}
                         <div class="cb-ball-gallery flex items-center justify-center my-auto">
                             <div class="ball-flag-bg" style="background-image: url('${flagUrl}'); ${rotation}"></div>
-                            <div class="absolute inset-0 flex items-center justify-center gap-1 z-10 pt-0.5">
+                            <div class="ball-shading"></div>
+                            <div class="gallery-eyes absolute inset-0 flex items-center justify-center gap-1.5 z-10 pb-1">
                                 <div class="cb-eye-mini"></div>
                                 <div class="cb-eye-mini"></div>
                             </div>
                         </div>
                         <div class="w-full mt-2">
-                            <div class="text-sm font-bold text-slate-200 truncate leading-tight">${item.name}</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">Угадан: <span class="text-emerald-400 font-bold">${count}</span></div>
+                            <div class="text-xs sm:text-sm font-extrabold text-main truncate leading-tight">${item.name}</div>
+                            <div class="text-[11px] font-bold text-sec mt-0.5">Угадан: <span class="text-emerald-500 font-extrabold">${count}</span></div>
                         </div>
                     `;
                 } else {
                     card.innerHTML = `
-                        <div class="cb-ball-gallery flex items-center justify-center my-auto bg-slate-800/80 border-2 border-slate-700">
-                            <span class="text-3xl font-black text-slate-500 comic-font">?</span>
+                        <div class="cb-ball-gallery gallery-ball-locked flex items-center justify-center my-auto">
+                            <span class="text-3xl font-extrabold text-mut comic-font">?</span>
                         </div>
                         <div class="w-full mt-2">
-                            <div class="text-sm font-bold text-slate-500 truncate leading-tight">???</div>
-                            <div class="text-[11px] text-slate-600 mt-0.5">Не угадан</div>
+                            <div class="text-xs sm:text-sm font-extrabold text-mut truncate leading-tight">???</div>
+                            <div class="text-[11px] font-bold text-mut mt-0.5">Не угадан</div>
                         </div>
                     `;
                 }
@@ -1465,6 +2227,8 @@
             if (subtitle) {
                 subtitle.textContent = `Открыто: ${unlockedCount} из ${dataset.length}`;
             }
+
+            updateClearUnseenButton();
         }
 
         function closeGallery() {
@@ -1494,8 +2258,10 @@
             modalFlagContainer.style.aspectRatio = '3 / 2';
 
             getCachedImage(flagUrl, (img) => {
-                const ratio = img.naturalWidth / img.naturalHeight;
-                modalFlagContainer.style.aspectRatio = ratio ? `${ratio}` : '3 / 2';
+                const ratio = (img && img.naturalWidth && img.naturalHeight)
+                    ? (img.naturalWidth / img.naturalHeight)
+                    : 1.5;
+                modalFlagContainer.style.aspectRatio = `${ratio}`;
             });
 
             flagModal.classList.remove('hidden');
@@ -1545,6 +2311,11 @@
             }
             
             comboEl.textContent = combo + 'x';
+            if (combo >= 3) {
+                comboEl.classList.add('combo-hot');
+            } else {
+                comboEl.classList.remove('combo-hot');
+            }
 
             const scoreKey = currentGameMode === 'russia' ? 'russia' : selectedDifficulty;
             const currentBest = bestScores[scoreKey] || 0;
@@ -1557,9 +2328,9 @@
             let heartsHtml = '';
             for (let i = 0; i < 5; i++) {
                 if (i < lives) {
-                    heartsHtml += '<i class="fas fa-heart text-rose-500"></i>';
+                    heartsHtml += '<i class="fas fa-heart comic-heart-full"></i>';
                 } else {
-                    heartsHtml += '<i class="fas fa-heart text-slate-600"></i>';
+                    heartsHtml += '<i class="fas fa-heart comic-heart-empty"></i>';
                 }
             }
             livesContainer.innerHTML = heartsHtml;
@@ -1574,7 +2345,7 @@
 
         function nextQuestion() {
             isAnswered = false;
-            cbContainer.classList.remove('shake');
+            cbContainer.classList.remove('shake', 'cb-hop');
             setNormalEyes();
 
             const available = getAvailableItems();
@@ -1620,13 +2391,14 @@
             optionsContainer.innerHTML = '';
             options.forEach((option, idx) => {
                 const btn = document.createElement('button');
-                btn.className = 'btn-option sketch-box w-full py-4 px-6 bg-slate-800/95 font-bold text-left text-slate-200 flex items-center justify-between cursor-pointer';
+                btn.className = 'btn-option w-full py-3.5 px-4 font-extrabold text-left flex items-center justify-between cursor-pointer';
+                btn.dataset.key = option.code || option.id;
                 btn.innerHTML = `
                     <span class="flex items-center gap-3">
-                        <span class="w-7 h-7 flex items-center justify-center rounded-full bg-slate-700/60 text-slate-400 text-xs">${idx + 1}</span>
-                        <span>${option.name}</span>
+                        <span class="w-7 h-7 flex items-center justify-center rounded-full bg-[#ffd43b] border-2 border-[var(--ink)] text-zinc-900 text-xs font-extrabold flex-shrink-0">${idx + 1}</span>
+                        <span class="leading-snug">${option.name}</span>
                     </span>
-                    <span class="status-icon"></span>
+                    <span class="status-icon font-extrabold text-lg pl-2"></span>
                 `;
                 btn.onclick = () => handleAnswer(option, btn);
                 optionsContainer.appendChild(btn);
@@ -1668,13 +2440,16 @@
 
                 if (combo > maxCombo) maxCombo = combo;
                 
-                btn.classList.remove('bg-slate-800/95', 'border-slate-700');
-                btn.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white', 'pop');
+                btn.classList.add('answer-correct', 'pop');
                 btn.querySelector('.status-icon').innerHTML = '✓';
 
                 speechBubble.textContent = text.win[Math.floor(Math.random() * text.win.length)];
-          
                 setWinSvgEyes();
+                if (!showSquareFlags) {
+                    cbContainer.classList.remove('cb-hop');
+                    void cbContainer.offsetWidth;
+                    cbContainer.classList.add('cb-hop');
+                }
 
                 updateStats();
                 setTimeout(nextQuestion, 900);
@@ -1682,8 +2457,7 @@
                 combo = 0;
                 lives--;
                 
-                btn.classList.remove('bg-slate-800/95', 'border-slate-700');
-                btn.classList.add('bg-rose-600', 'border-rose-400', 'text-white', 'shake');
+                btn.classList.add('answer-wrong', 'shake');
                 btn.querySelector('.status-icon').innerHTML = '✕';
 
                 speechBubble.textContent = text.wrong[Math.floor(Math.random() * text.wrong.length)];
@@ -1691,9 +2465,9 @@
                 setAngrySvgEyes();
 
                 allButtons.forEach(b => {
-                    if (b.innerText.includes(currentCountry.name)) {
-                        b.classList.remove('bg-slate-800/95', 'border-slate-700');
-                        b.classList.add('bg-emerald-600/80', 'border-emerald-400', 'text-white');
+                    if (b.dataset.key === currentKey) {
+                        b.classList.add('answer-hint-correct');
+                        b.querySelector('.status-icon').innerHTML = '✓';
                     }
                 });
 
@@ -1719,7 +2493,19 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if (isAnswered || lives <= 0 || !startScreen.classList.contains('hidden') || !galleryScreen.classList.contains('hidden') || !leaderboardScreen.classList.contains('hidden') || !rulesScreen.classList.contains('hidden') || !settingsScreen.classList.contains('hidden')) return;
+            if (e.key === 'Escape') {
+                if (!resetProgressModal.classList.contains('hidden')) {
+                    closeResetProgressModal();
+                    return;
+                }
+                closeFlagModal();
+                closeSettings();
+                closeRules();
+                closeLeaderboard();
+                closeGallery();
+                return;
+            }
+            if (isAnswered || lives <= 0 || !startScreen.classList.contains('hidden') || !galleryScreen.classList.contains('hidden') || !leaderboardScreen.classList.contains('hidden') || !rulesScreen.classList.contains('hidden') || !settingsScreen.classList.contains('hidden') || !resetProgressModal.classList.contains('hidden') || !flagModal.classList.contains('hidden')) return;
             const key = parseInt(e.key, 10);
             if (key >= 1 && key <= 5) {
                 const buttons = optionsContainer.querySelectorAll('button');
